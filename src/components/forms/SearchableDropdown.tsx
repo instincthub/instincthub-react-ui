@@ -43,6 +43,8 @@ interface SearchableDropdownProps {
   debounceMs?: number;
   /** Error message */
   error?: string;
+  /** Block opening and clearing. */
+  disabled?: boolean;
 }
 
 /**
@@ -68,7 +70,7 @@ function SearchableDropdown({
   searchUrl,
   token,
   name,
-  label = "Select",
+  label,
   placeholder = "Search...",
   required = false,
   labelKey = "label",
@@ -79,6 +81,7 @@ function SearchableDropdown({
   selectedLabel = "",
   debounceMs = 400,
   error,
+  disabled = false,
 }: SearchableDropdownProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
@@ -200,8 +203,9 @@ function SearchableDropdown({
       <input type="hidden" name={name} value={currentValue} />
 
       <div
-        className={`searchable-dropdown__trigger ${isOpen ? "searchable-dropdown__trigger--open" : ""} ${error ? "searchable-dropdown__trigger--error" : ""}`}
-        onClick={() => setIsOpen(!isOpen)}
+        className={`searchable-dropdown__trigger ${isOpen ? "searchable-dropdown__trigger--open" : ""} ${error ? "searchable-dropdown__trigger--error" : ""} ${disabled ? "searchable-dropdown__trigger--disabled" : ""}`}
+        onClick={() => !disabled && setIsOpen(!isOpen)}
+        aria-disabled={disabled || undefined}
       >
         <span
           className={
@@ -213,7 +217,7 @@ function SearchableDropdown({
           {currentLabel || placeholder}
         </span>
         <span className="searchable-dropdown__icons">
-          {currentValue && (
+          {currentValue && !disabled && (
             <X
               size={16}
               className="searchable-dropdown__clear"
@@ -229,7 +233,7 @@ function SearchableDropdown({
 
       {error && <span className="searchable-dropdown__error">{error}</span>}
 
-      {isOpen && (
+      {isOpen && !disabled && (
         <div className="searchable-dropdown__menu">
           <div className="searchable-dropdown__search-wrapper">
             <Search size={16} className="searchable-dropdown__search-icon" />

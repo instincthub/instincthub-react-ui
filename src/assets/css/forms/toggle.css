@@ -132,9 +132,9 @@
   opacity: 0.9;
 }
 
-/* For dark mode support, if implemented */
-@media (prefers-color-scheme: dark) {
-  .ihub-toggle-track {
-    background-color: rgba(255, 255, 255, 0.2);
-  }
+/* Dark mode follows the app theme class, not the OS: an OS in dark mode with
+   the app in light mode used to make the OFF track vanish on a white page. */
+html.DarkMode .ihub-toggle-track:not(.ihub-toggle-active),
+.ihub-dark-mode .ihub-toggle-track:not(.ihub-toggle-active) {
+  background-color: rgba(255, 255, 255, 0.2);
 }

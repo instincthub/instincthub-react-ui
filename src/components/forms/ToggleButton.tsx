@@ -16,8 +16,14 @@ interface ToggleButtonProps {
   size?: "small" | "medium" | "large";
   /** Label for the toggle */
   label?: string | ReactNode;
-  /** Position of the label - left or right */
+  /**
+   * Legacy and inverted: "right" (the default) draws the label on the LEFT,
+   * "left" draws it on the right. Kept as-is because apps are tuned to it.
+   * Prefer `labelSide`.
+   */
   labelPosition?: "left" | "right";
+  /** Side the label is drawn on. Wins over `labelPosition` when set. */
+  labelSide?: "left" | "right";
   /** Toggle without animation */
   noAnimation?: boolean;
   /** Background color when active - use CSS variable names */
@@ -37,6 +43,7 @@ const ToggleButton = ({
   size = "medium",
   label,
   labelPosition = "right",
+  labelSide,
   noAnimation = false,
   activeColor = "--DarkCyan",
   id,
@@ -69,10 +76,13 @@ const ToggleButton = ({
     }
   };
 
+  // The label renders first, so "reverse" puts it on the right.
+  const labelOnRight = labelSide ? labelSide === "right" : labelPosition === "left";
+
   return (
     <div
       className={`ihub-toggle-container ${
-        labelPosition === "left" ? "ihub-toggle-reverse" : ""
+        labelOnRight ? "ihub-toggle-reverse" : ""
       } ${className}`}
     >
       {label && (

@@ -291,7 +291,12 @@ const DateTimePicker: React.FC<DateTimePickerPropsType> = ({
   useEffect(() => {
     if (value !== undefined) {
       const parsedDate = parseInitialValue(value);
-      setSelectedDate(parsedDate);
+      // Keep the same Date object when the moment is unchanged. A fresh Date
+      // re-created formatDisplayValue (it depends on selectedDate), which
+      // re-ran this effect forever for any non-empty value.
+      setSelectedDate((prev) =>
+        (prev ? prev.getTime() : null) === (parsedDate ? parsedDate.getTime() : null) ? prev : parsedDate
+      );
       if (!isInputFocused) {
         setInputValue(parsedDate ? formatDisplayValue(parsedDate) : "");
       }
