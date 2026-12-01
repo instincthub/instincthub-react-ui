@@ -622,7 +622,7 @@
   },
   {
     "name": "SearchObjectsFromDB",
-    "description": "SearchObjectsFromDB component for searching objects from database",
+    "description": "Search records and pick one or more: chips with a count, a tick list that fits narrow panels, onChange with plain arrays",
     "category": "Form",
     "repo_path": "../../../src/components/forms/SearchObjectsFromDB.tsx",
     "type": "component",
@@ -644,7 +644,7 @@
   },
   {
     "name": "DateInputPicker",
-    "description": "DateInputPicker component for picking date and time.",
+    "description": "Date (and time) picker. variant=\"compact\" gives native date/time fields with quick picks for narrow panels",
     "category": "Form",
     "repo_path": "../../../src/components/forms/DateInputPicker.tsx",
     "type": "component",
@@ -1077,7 +1077,7 @@
   },
   {
     "name": "IHubTextEditor",
-    "description": "Notion-style rich text editor: slash commands, flexible tables (row/column handles, add, move, duplicate, colour), image/video/audio/PDF/file uploads, embeds, section banners, callouts, toggles, CTA buttons, and rich HTML that keeps its inline styles",
+    "description": "Notion-style rich text editor: optional sticky toolbar, slash commands, flexible tables (row/column handles, add, move, duplicate, colour), image/video/audio/PDF/file uploads, embeds, section banners, callouts, toggles, CTA buttons with a guided insert, merge tags, and rich HTML that keeps its inline styles",
     "category": "UI",
     "repo_path": "../../../src/components/ui/editor/ihub-editor/IHubTextEditor.tsx",
     "type": "component",
@@ -1098,12 +1098,29 @@
       { "name": "maxHeight", "type": "string", "required": false, "description": "Max editor height (default: '80vh')" },
       { "name": "lastUpdated", "type": "string", "required": false, "description": "ISO date string for last updated display" },
       { "name": "readOnly", "type": "boolean", "required": false, "description": "Disable editing" },
+      { "name": "mergeTags", "type": "MergeTag[]", "required": false, "description": "Personalisation fields such as {{first_name}}, shown in the slash menu and the toolbar Insert field menu" },
       { "name": "extensions", "type": "Extension[]", "required": false, "description": "Additional tiptap extensions" },
       { "name": "onFileUpload", "type": "(file: File, ctx: { kind: MediaKind; onProgress: (pct: number) => void }) => Promise<string | UploadedFileResult>", "required": false, "description": "Upload handler for image, video, audio, PDF and file blocks (highest priority)" },
       { "name": "upload", "type": "IHubEditorUploadConfig", "required": false, "description": "Built-in upload strategies: getPresignedUrl / presignEndpoint, multipart endpoint (+ token, fieldName, extraFields), maxSizeMB per kind. Env fallbacks: NEXT_PUBLIC_IHUB_EDITOR_PRESIGN_URL, NEXT_PUBLIC_IHUB_EDITOR_UPLOAD_URL. No direct browser-to-S3 (removed in 0.5.0)" }
     ],
     "examples": [],
     "example_path": "../components/IHubTextEditor.md"
+  },
+  {
+    "name": "MergeTagChips",
+    "description": "Merge-tag chips such as {{first_name}} for fields outside the editor (subject lines, SMS): click inserts through onInsert or copies the tag",
+    "category": "UI",
+    "repo_path": "../../../src/components/ui/editor/ihub-editor/components/MergeTagChips.tsx",
+    "type": "component",
+    "tags": ["ui", "editor", "merge-tags", "email", "personalisation"],
+    "props": [
+      { "name": "tags", "type": "MergeTag[]", "required": true, "description": "Tags to show: { tag, label, description?, category? }" },
+      { "name": "onInsert", "type": "(text: string, tag: MergeTag) => void", "required": false, "description": "Insert the {{tag}} text somewhere; without it a click copies the tag" },
+      { "name": "grouped", "type": "boolean", "required": false, "description": "Show category headings (default true)" },
+      { "name": "className", "type": "string", "required": false, "description": "Extra class on the root" }
+    ],
+    "examples": [],
+    "example_path": "../components/MergeTagChips.md"
   },
   {
     "name": "ContentViewer",

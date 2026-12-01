@@ -460,3 +460,12 @@ export default ToggleButtonExamples;
 - [RadioButton](./RadioButton.md) - RadioButton component for single selection
 - [SubmitButton](./SubmitButton.md) - SubmitButton component for form submission
 
+## `labelSide` (0.7.0)
+
+`labelPosition` is inverted (`"right"`, the default, draws the label on the left) and is kept as-is so existing layouts don't move. Use `labelSide` in new code: it puts the label on the side it names and wins over `labelPosition`.
+
+```tsx
+<ToggleButton label="Active" labelSide="right" />
+```
+
+The OFF track's dark style now follows `html.DarkMode` / `.ihub-dark-mode` instead of the OS setting.

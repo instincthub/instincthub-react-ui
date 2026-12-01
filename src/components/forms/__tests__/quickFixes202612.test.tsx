@@ -47,7 +47,7 @@ describe("DateTimePicker", () => {
     const settled = renders;
     render(<Probe />);
     expect(renders).toBe(settled + 1);
-    const loop = errors.mock.calls.some((args) => String(args[0]).includes("Maximum update depth"));
+    const loop = errors.mock.calls.some((args: unknown[]) => String(args[0]).includes("Maximum update depth"));
     expect(loop).toBe(false);
     const input = container.querySelector("input") as HTMLInputElement;
     expect(input.value).toContain("2026-12-01");
