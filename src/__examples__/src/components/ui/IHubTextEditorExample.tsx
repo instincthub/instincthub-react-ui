@@ -26,6 +26,9 @@ const IHubTextEditorExample: React.FC = () => {
   const [blocksHtml, setBlocksHtml] = useState(BLOCKS_SAMPLE);
   const [emailHtml, setEmailHtml] = useState(EMAIL_TEMPLATE_SAMPLE);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [campaignHtml, setCampaignHtml] = useState(
+    "<h2>December product update</h2><p>Hi {{first_name}}, here is what shipped this month.</p><ul><li><p>A cleaner composer with a toolbar</p></li><li><p>Buttons that ask for their link up front</p></li></ul><p></p>"
+  );
 
   const mockImageUpload = async (file: File): Promise<string> => {
     await new Promise((resolve) => setTimeout(resolve, 1500));
@@ -53,6 +56,37 @@ const IHubTextEditorExample: React.FC = () => {
       </div>
 
       <div className="ihub-examples-grid">
+        {/* Toolbar (campaign composer setup) */}
+        <div className="ihub-example-card" id="toolbar-demo">
+          <h3>Toolbar (email campaign composer)</h3>
+          <p>
+            <code>features.toolbar</code> adds a slim sticky toolbar that collapses into a
+            &quot;More&quot; menu when narrow. The Button action asks for the label and link
+            before anything ships.
+          </p>
+          <IHubTextEditor
+            name="toolbar-demo"
+            content={campaignHtml}
+            onChange={setCampaignHtml}
+            onFileUpload={mockFileUpload}
+            charLimit={10000}
+            minHeight="260px"
+            features={{
+              toolbar: true,
+              bubbleMenu: true,
+              slashCommands: true,
+              floatingAddButton: true,
+              dragHandle: true,
+              imageUpload: true,
+              tables: true,
+              banners: true,
+              buttons: true,
+              preserveStyles: true,
+              typography: true,
+            }}
+          />
+        </div>
+
         {/* Blocks showcase */}
         <div className="ihub-example-card">
           <h3>Blocks, tables and uploads</h3>
@@ -185,7 +219,7 @@ const IHubTextEditorExample: React.FC = () => {
         <div className="ihub-example-card">
           <h3>Minimal Configuration</h3>
           <p>
-            Editor with only bubble menu and character count — no slash commands
+            Editor with only bubble menu and character count, no slash commands
             or floating button.
           </p>
 

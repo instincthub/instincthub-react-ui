@@ -3,21 +3,6 @@
    Prefix: .ihub-te-*
    ============================================ */
 
-:root {
-  --ihub-te-accent: var(--DarkCyan, #00838f);
-  --ihub-te-surface: var(--White, #fff);
-  --ihub-te-muted: #6b7280;
-  --ihub-te-soft: rgba(0, 131, 143, 0.08);
-  --ihub-te-line: rgba(15, 23, 42, 0.12);
-  --ihub-te-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
-}
-
-.DarkMode {
-  --ihub-te-muted: #9ca3af;
-  --ihub-te-line: rgba(255, 255, 255, 0.14);
-  --ihub-te-soft: rgba(0, 155, 162, 0.16);
-}
-
 /* The area is a height-capped flex column: stop the content from shrinking
    so anything after it (table toolbar) doesn't overlap the text. */
 .ihub-te-editor-area > .ihub-te-content-wrapper {
@@ -175,7 +160,7 @@
   border: none;
   border-radius: 6px;
   background: transparent;
-  color: var(--Gunmetal, #1f2937);
+  color: var(--ihub-te-text);
   font-size: 0.8125rem;
   text-align: left;
   cursor: pointer;
@@ -183,7 +168,7 @@
 
 .ihub-te-table-menu-item:hover:not(:disabled) { background: var(--ihub-te-soft); }
 .ihub-te-table-menu-item:disabled { opacity: 0.4; cursor: not-allowed; }
-.ihub-te-table-menu-item.is-danger { color: #b91c1c; }
+.ihub-te-table-menu-item.is-danger { color: var(--ihub-te-danger); }
 
 .ihub-te-table-menu-divider {
   height: 1px;
@@ -294,7 +279,7 @@
   z-index: 5;
   font-family: var(--ihub-te-ui-font);
   text-align: left;
-  color: var(--Gunmetal, #1f2937);
+  color: var(--ihub-te-text);
 }
 
 .ihub-te-block-shell:hover > .ihub-te-block-controls,
@@ -332,7 +317,7 @@
   color: var(--ihub-te-accent);
 }
 
-.ihub-te-block-controls button.is-danger:hover { color: #b91c1c; background: #fef2f2; }
+.ihub-te-block-controls button.is-danger:hover { color: var(--ihub-te-danger); background: var(--ihub-te-danger-soft); }
 
 .ihub-te-block-popover {
   position: absolute;
@@ -348,7 +333,7 @@
   border-radius: 10px;
   box-shadow: var(--ihub-te-shadow);
   z-index: 30;
-  color: var(--Gunmetal, #1f2937);
+  color: var(--ihub-te-text);
   font-family: var(--ihub-te-ui-font);
   text-align: left;
 }
@@ -372,7 +357,7 @@
   border: 1px solid var(--ihub-te-line);
   border-radius: 6px;
   background: var(--ihub-te-surface);
-  color: var(--Gunmetal, #1f2937);
+  color: var(--ihub-te-text);
   font: 0.875rem var(--ihub-te-ui-font);
 }
 
@@ -455,7 +440,7 @@
   border-radius: 50% !important;
 }
 
-.ihub-te-variant-dot.is-active { outline: 2px solid var(--Gunmetal, #1f2937); outline-offset: 1px; }
+.ihub-te-variant-dot.is-active { outline: 2px solid var(--ihub-te-text); outline-offset: 1px; }
 
 /* ---- Toggle ---- */
 .ihub-te-content .ihub-te-toggle {
@@ -632,7 +617,7 @@ details.ihub-te-toggle > summary { cursor: pointer; font-weight: 600; }
   border-radius: 8px;
   border: 1px solid var(--ihub-te-line);
   background: rgba(127, 127, 127, 0.07);
-  color: var(--Gunmetal, #1f2937);
+  color: var(--ihub-te-text);
   font-family: var(--ihub-te-ui-font);
 }
 
@@ -659,7 +644,7 @@ details.ihub-te-toggle > summary { cursor: pointer; font-weight: 600; }
   cursor: pointer;
 }
 
-.ihub-te-media-tabs button.is-active { color: var(--Gunmetal, #1f2937); border-bottom-color: var(--ihub-te-accent); }
+.ihub-te-media-tabs button.is-active { color: var(--ihub-te-text); border-bottom-color: var(--ihub-te-accent); }
 
 .ihub-te-media-dropzone {
   display: flex;
@@ -830,7 +815,7 @@ figure.ihub-te-media--pdf > .ihub-te-pdf-frame { border: 1px solid var(--ihub-te
 .ihub-te-block-handle > button[aria-expanded="true"] {
   opacity: 1;
   background: var(--ihub-te-soft);
-  color: var(--Gunmetal, #1f2937);
+  color: var(--ihub-te-text);
 }
 
 .ihub-te-block-handle > .ihub-te-block-grip-btn {
@@ -863,7 +848,7 @@ figure.ihub-te-media--pdf > .ihub-te-pdf-frame { border: 1px solid var(--ihub-te
   border: none;
   border-radius: 6px;
   background: transparent;
-  color: var(--Gunmetal, #1f2937);
+  color: var(--ihub-te-text);
   font-size: 0.8125rem;
   text-align: left;
   cursor: pointer;
@@ -873,7 +858,7 @@ figure.ihub-te-media--pdf > .ihub-te-pdf-frame { border: 1px solid var(--ihub-te
 .ihub-te-block-menu button kbd { font: 0.7rem var(--ihub-te-ui-font); color: var(--ihub-te-muted); }
 .ihub-te-block-menu button:hover:not(:disabled) { background: var(--ihub-te-soft); }
 .ihub-te-block-menu button:disabled { opacity: 0.4; cursor: not-allowed; }
-.ihub-te-block-menu button.is-danger { color: #b91c1c; }
+.ihub-te-block-menu button.is-danger { color: var(--ihub-te-danger); }
 
 /* Selected block (after clicking its grip) */
 .ihub-te-content > .ProseMirror-selectednode {
@@ -882,13 +867,16 @@ figure.ihub-te-media--pdf > .ihub-te-pdf-frame { border: 1px solid var(--ihub-te
   border-radius: 4px;
 }
 
-/* Give the handle room beside blocks */
-.ihub-te-editor-area > .ihub-te-content-wrapper {
-  padding-left: max(2rem, 52px);
+/* Give the handle room beside blocks, only when the editor is wide enough to
+   show it. Narrow editors (.ihub-te-wrapper--compact, set from the measured
+   width, or a small viewport before measuring) give the text the full width. */
+.ihub-te-wrapper--gutter > .ihub-te-editor-area > .ihub-te-content-wrapper {
+  padding-left: 52px;
 }
 
-@media (max-width: 767px) {
-  .ihub-te-editor-area > .ihub-te-content-wrapper { padding-left: 48px; }
+@media (max-width: 640px) {
+  .ihub-te-wrapper--gutter > .ihub-te-editor-area > .ihub-te-content-wrapper { padding-left: 1rem; }
+  .ihub-te-block-handle { display: none; }
 }
 
 /* ---- Block drag: drop line, ghost and dimmed source (Notion style) ---- */
@@ -928,7 +916,7 @@ figure.ihub-te-media--pdf > .ihub-te-pdf-frame { border: 1px solid var(--ihub-te
   font-family: var(--ihub-te-body-font);
   font-size: 1.125rem;
   line-height: var(--ihub-te-line-height);
-  color: var(--Gunmetal, #1f2937);
+  color: var(--ihub-te-text);
   padding: 4px 8px;
 }
 

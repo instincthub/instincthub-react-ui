@@ -1,13 +1,14 @@
 "use client";
 import React, { useCallback, useEffect, useState } from "react";
 import { NodeViewWrapper, type NodeViewProps } from "@tiptap/react";
-import { AlignCenter, AlignLeft, AlignRight, Download, RefreshCw, Trash2 } from "lucide-react";
+import { AlignCenter, AlignLeft, AlignRight, Download, RefreshCw, Trash2, Type } from "lucide-react";
 import type { MediaKind } from "../../types";
 import type { MediaBlockAttrs } from "../../extensions/MediaBlock";
 import { fileNameFromUrl, isAllowedEmbed, isSafeUrl, kindFromMime, kindFromUrl, renderableSrc, safeWidth, toEmbedUrl } from "../../upload/mediaKinds";
 import { beginUpload, getUpload, newUploadId, subscribeUpload, type UploadStatus } from "../../upload/uploadRegistry";
 import MediaPlaceholder from "./MediaPlaceholder";
 import MediaPreview from "./MediaPreview";
+import AltTextPopover from "./AltTextPopover";
 
 const WIDTHS: Array<{ label: string; value: string | null }> = [
   { label: "S", value: "33%" },
@@ -35,6 +36,7 @@ export default function MediaBlockView({ node, updateAttributes, deleteNode, sel
   const uploadKinds: MediaKind[] = extension.options.uploadKinds ?? [];
   const [status, setStatus] = useState<UploadStatus | undefined>(() => getUpload(attrs.pendingId));
   const [error, setError] = useState<string | null>(attrs.uploadError ?? null);
+  const [altOpen, setAltOpen] = useState(false);
   const editable = editor.isEditable;
 
   // Follow the upload for this block; it lives in the registry, not in this view.
@@ -137,6 +139,18 @@ export default function MediaBlockView({ node, updateAttributes, deleteNode, sel
               <span className="ihub-te-media-toolbar-divider" />
             </>
           )}
+          {attrs.kind === "image" && (
+            <button
+              type="button"
+              title="Alt text"
+              aria-label="Alt text"
+              aria-expanded={altOpen}
+              className={`${altOpen ? "is-active" : ""}${!attrs.name && !attrs.caption ? " is-warn" : ""}`}
+              onClick={() => setAltOpen((v) => !v)}
+            >
+              <Type size={14} />
+            </button>
+          )}
           <a href={src as string} target="_blank" rel="noopener noreferrer" download={attrs.name || ""} title="Open / download">
             <Download size={14} />
           </a>
@@ -147,6 +161,17 @@ export default function MediaBlockView({ node, updateAttributes, deleteNode, sel
             <Trash2 size={14} />
           </button>
         </div>
+      )}
+
+      {editable && altOpen && attrs.kind === "image" && (
+        <AltTextPopover
+          value={attrs.name || ""}
+          onClose={() => setAltOpen(false)}
+          onSave={(alt) => {
+            updateAttributes({ name: alt || null });
+            setAltOpen(false);
+          }}
+        />
       )}
 
       {error && <p className="ihub-te-media-error" role="alert">{error}</p>}

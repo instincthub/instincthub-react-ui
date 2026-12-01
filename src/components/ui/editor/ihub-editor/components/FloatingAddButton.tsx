@@ -8,13 +8,19 @@ import { COMMAND_ICONS } from "./commandIcons";
 interface FloatingAddButtonProps {
   editor: Editor;
   commands: SlashCommandItem[];
+  /** Narrow editor with no gutter: sit at the right end of the empty line instead of in the margin. */
+  compact?: boolean;
 }
 
 const BLOCKED_PARENTS = ["tableCell", "tableHeader", "listItem", "taskItem", "blockquote", "callout", "sectionBanner", "toggleBlock"];
 
-export default function FloatingAddButton({ editor, commands }: FloatingAddButtonProps) {
+export default function FloatingAddButton({ editor, commands, compact = false }: FloatingAddButtonProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  // tippy reads its options once and moves this element out of React's tree,
+  // so the menu must never remount: placement follows `compact` through a ref.
+  const compactRef = useRef(compact);
+  compactRef.current = compact;
 
   const handleAction = useCallback(
     (item: SlashCommandItem) => {
@@ -40,9 +46,14 @@ export default function FloatingAddButton({ editor, commands }: FloatingAddButto
         duration: 150,
         placement: "left-start",
         offset: [-4, 0],
+        onShow: (instance: { setProps: (p: Record<string, unknown>) => void }) => {
+          instance.setProps(
+            compactRef.current ? { placement: "right-start", offset: [0, -36] } : { placement: "left-start", offset: [-4, 0] }
+          );
+        },
         onHidden: () => setIsExpanded(false),
       }}
-      className="ihub-te-floating-wrapper"
+      className={`ihub-te-floating-wrapper${compact ? " is-compact" : ""}`}
       shouldShow={({ state }) => {
         const { $from, empty } = state.selection;
         if (!empty) return false;
@@ -60,6 +71,8 @@ export default function FloatingAddButton({ editor, commands }: FloatingAddButto
           className={`ihub-te-floating-btn${isExpanded ? " ihub-te-floating-btn--active" : ""}`}
           onClick={() => setIsExpanded((prev) => !prev)}
           title="Add a block"
+          aria-label="Add a block"
+          aria-haspopup="menu"
           aria-expanded={isExpanded}
         >
           <Plus

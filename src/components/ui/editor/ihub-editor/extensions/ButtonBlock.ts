@@ -87,12 +87,23 @@ const ButtonBlock = Node.create({
     ];
   },
 
+  addStorage() {
+    // Set by setButtonBlock when the caller gave no link: the next button node
+    // view to mount opens its settings so the person fills in label and link.
+    return { openSettingsOnMount: false };
+  },
+
   addCommands() {
     return {
       setButtonBlock:
         (attrs = {}) =>
-        ({ commands }) =>
-          commands.insertContent({ type: this.name, attrs }),
+        ({ commands, dispatch }) => {
+          const askForDetails = Boolean(dispatch) && !attrs.href;
+          if (askForDetails) this.storage.openSettingsOnMount = true;
+          const inserted = commands.insertContent({ type: this.name, attrs });
+          if (!inserted) this.storage.openSettingsOnMount = false;
+          return inserted;
+        },
     };
   },
 

@@ -1,0 +1,446 @@
+/* ============================================
+   IHubTextEditor: chrome (toolbar, settings popovers, menus, footer)
+   Prefix: .ihub-te-*   Colours: --ihub-te-* tokens (ihub-text-editor.css)
+   ============================================ */
+
+/* ---- Focus rings: visible for keyboard users only ---- */
+.ihub-te-wrapper :is(button, input, [role="option"]):focus-visible,
+.ihub-te-slash-menu :is(button):focus-visible,
+.ihub-te-bubble-menu :is(button, input):focus-visible {
+  outline: 2px solid var(--ihub-te-focus);
+  outline-offset: 1px;
+}
+
+/* ---- Sticky toolbar ---- */
+.ihub-te-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--ihub-te-line);
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--ihub-te-surface);
+  font-family: var(--ihub-te-ui-font);
+}
+
+.ihub-te-toolbar-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ihub-te-toolbar button {
+  font: inherit;
+  margin: 0;
+}
+
+.ihub-te-toolbar-btn,
+.ihub-te-toolbar-style {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  height: 36px;
+  min-width: 36px;
+  padding: 0 8px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ihub-te-text);
+  cursor: pointer;
+  transition: background var(--ihub-te-transition), color var(--ihub-te-transition);
+}
+
+.ihub-te-toolbar-btn svg,
+.ihub-te-toolbar-style svg {
+  color: inherit;
+  flex-shrink: 0;
+}
+
+.ihub-te-toolbar-btn:hover:not(:disabled),
+.ihub-te-toolbar-style:hover,
+.ihub-te-toolbar-style[aria-expanded="true"] {
+  background: var(--ihub-te-hover);
+}
+
+.ihub-te-toolbar-btn.is-active {
+  background: var(--ihub-te-soft);
+  color: var(--ihub-te-accent);
+}
+
+/* Beat the library's global button:disabled grey block. */
+.ihub-te-toolbar-btn:disabled {
+  opacity: 0.35;
+  border: none;
+  background: transparent;
+  color: var(--ihub-te-text);
+  cursor: default;
+}
+
+.ihub-te-toolbar-style {
+  gap: 4px;
+  width: 124px;
+  justify-content: space-between;
+  padding: 0 8px 0 10px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.ihub-te-toolbar-style span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: inherit;
+  font-family: inherit;
+}
+
+.ihub-te-toolbar-sep {
+  flex-shrink: 0;
+  width: 1px;
+  height: 20px;
+  margin: 0 4px;
+  background: var(--ihub-te-line);
+}
+
+.ihub-te-toolbar-menu,
+.ihub-te-toolbar-panel {
+  position: absolute;
+  top: calc(100% + 4px);
+  z-index: 30;
+  padding: 6px;
+  background: var(--ihub-te-surface);
+  border: 1px solid var(--ihub-te-line);
+  border-radius: 10px;
+  box-shadow: var(--ihub-te-shadow);
+}
+
+.ihub-te-toolbar-menu {
+  display: flex;
+  flex-direction: column;
+  min-width: 200px;
+}
+
+.ihub-te-toolbar-menu--style { left: 8px; }
+.ihub-te-toolbar-menu--more { right: 8px; }
+.ihub-te-toolbar-panel { left: 8px; right: 8px; max-width: 420px; }
+
+.ihub-te-toolbar-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ihub-te-text);
+  font-size: 0.875rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ihub-te-toolbar-menu-item span { flex: 1; font-size: inherit; }
+.ihub-te-toolbar-menu-item kbd { font: 0.72rem var(--ihub-te-ui-font); color: var(--ihub-te-muted); }
+.ihub-te-toolbar-menu-item:hover:not(:disabled) { background: var(--ihub-te-hover); }
+.ihub-te-toolbar-menu-item.is-active { color: var(--ihub-te-accent); background: var(--ihub-te-soft); }
+.ihub-te-toolbar-menu-item:disabled { opacity: 0.4; border: none; background: transparent; color: var(--ihub-te-text); cursor: default; }
+
+/* Style picker previews each level. */
+.ihub-te-style-h1 span { font-size: 1.25rem; font-weight: 700; }
+.ihub-te-style-h2 span { font-size: 1.1rem; font-weight: 700; }
+.ihub-te-style-h3 span { font-size: 1rem; font-weight: 600; }
+
+/* Toolbar sits on the wrapper's top border radius; the label (if any) above it. */
+.ihub-te-label + .ihub-te-toolbar { border-radius: 0; margin-top: 0.5rem; border-top: 1px solid var(--ihub-te-line); }
+
+/* ---- Link popover, light variant (under the toolbar) ---- */
+.ihub-te-link-popover--light { min-width: 0; padding: 2px; }
+.ihub-te-link-popover--light .ihub-te-link-popover-input-wrapper {
+  height: 40px;
+  padding: 0 10px;
+  border: 1px solid var(--ihub-te-line);
+  border-radius: 8px;
+  color: var(--ihub-te-muted);
+}
+.ihub-te-link-popover--light .ihub-te-link-popover-input-wrapper:focus-within { border-color: var(--ihub-te-accent); box-shadow: 0 0 0 3px var(--ihub-te-soft); }
+.ihub-te-link-popover--light .ihub-te-link-popover-input { color: var(--ihub-te-text); }
+.ihub-te-link-popover--light .ihub-te-link-popover-input::placeholder { color: var(--ihub-te-placeholder); }
+.ihub-te-link-popover--light .ihub-te-link-popover-btn { width: 40px; height: 40px; border-radius: 8px; }
+
+/* ---- Settings popovers (button, banner, image) ---- */
+.ihub-te-settings {
+  gap: 14px;
+  width: min(340px, calc(100vw - 32px));
+  padding: 14px;
+  font-size: 0.875rem;
+  color: var(--ihub-te-text);
+  cursor: default;
+}
+
+.ihub-te-settings button { font-family: inherit; margin: 0; }
+
+.ihub-te-settings-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ihub-te-settings .ihub-te-settings-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--ihub-te-text);
+}
+
+.ihub-te-settings .ihub-te-settings-close {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ihub-te-muted);
+  cursor: pointer;
+}
+
+.ihub-te-settings .ihub-te-settings-close:hover { background: var(--ihub-te-hover); color: var(--ihub-te-text); }
+
+.ihub-te-field-label,
+.ihub-te-settings .ihub-te-field-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ihub-te-muted);
+}
+
+.ihub-te-settings .ihub-te-field-hint { font-size: 0.75rem; line-height: 1.4; color: var(--ihub-te-muted); }
+.ihub-te-settings .ihub-te-field-error { font-size: 0.78rem; font-weight: 600; color: var(--ihub-te-danger); }
+
+.ihub-te-settings .ihub-te-field input {
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+}
+
+.ihub-te-settings .ihub-te-field input:focus {
+  outline: none;
+  border-color: var(--ihub-te-accent);
+  box-shadow: 0 0 0 3px var(--ihub-te-soft);
+}
+
+.ihub-te-settings .ihub-te-field input[aria-invalid="true"] {
+  border-color: var(--ihub-te-danger);
+  box-shadow: 0 0 0 3px var(--ihub-te-danger-soft);
+}
+
+.ihub-te-settings .ihub-te-field input::placeholder { color: var(--ihub-te-placeholder); }
+
+.ihub-te-settings .ihub-te-palette-label { text-transform: none; letter-spacing: 0; font-size: 0.78rem; font-weight: 600; }
+
+.ihub-te-preset-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ihub-te-settings .ihub-te-preset {
+  min-width: 0;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ihub-te-settings .ihub-te-preset.is-active { outline: 2px solid var(--ihub-te-accent); outline-offset: 2px; }
+
+.ihub-te-settings .ihub-te-preset--custom {
+  background: transparent;
+  border-color: var(--ihub-te-line);
+  color: var(--ihub-te-text);
+}
+
+.ihub-te-settings-custom { display: flex; flex-direction: column; gap: 10px; }
+
+.ihub-te-settings-warn {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--ihub-te-warn-soft);
+  color: var(--ihub-te-warn);
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+
+.ihub-te-settings-warn svg { flex-shrink: 0; margin-top: 1px; color: inherit; }
+.ihub-te-settings .ihub-te-settings-warn span { font-size: inherit; color: inherit; }
+
+.ihub-te-settings-foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.ihub-te-segmented {
+  display: inline-flex;
+  padding: 2px;
+  border: 1px solid var(--ihub-te-line);
+  border-radius: 8px;
+}
+
+.ihub-te-settings .ihub-te-segmented button {
+  display: grid;
+  place-items: center;
+  min-width: 36px;
+  height: 32px;
+  padding: 0 8px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ihub-te-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ihub-te-settings .ihub-te-segmented button:hover { color: var(--ihub-te-text); background: var(--ihub-te-hover); }
+.ihub-te-settings .ihub-te-segmented button.is-active { background: var(--ihub-te-soft); color: var(--ihub-te-accent); }
+
+.ihub-te-settings .ihub-te-settings-primary {
+  height: 40px;
+  margin-left: auto;
+  padding: 0 18px;
+  border: none;
+  border-radius: 8px;
+  background: var(--ihub-te-accent);
+  color: var(--ihub-te-on-accent);
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ihub-te-settings .ihub-te-settings-primary:hover { filter: brightness(1.08); }
+
+/* Button panel centres under the button; banner and image panels anchor right.
+   Panels never grow wider than the block they belong to, so a narrow editor
+   (phone, side panel) doesn't clip them. */
+.ihub-te-button-node > .ihub-te-settings { top: calc(100% + 8px); width: min(340px, 100%); }
+.ihub-te-alt-popover { top: 48px; right: 8px; width: min(340px, calc(100% - 16px)); }
+.ihub-te-wrapper--compact .ihub-te-banner .ihub-te-settings { width: 236px; padding: 12px; }
+.ihub-te-wrapper--compact .ihub-te-settings .ihub-te-palette-grid { grid-template-columns: repeat(8, 20px); gap: 4px; }
+
+/* ---- Button block: obvious empty-link state (editor only, never serialised) ---- */
+.ihub-te-button-node .ihub-te-button-missing {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  margin: 8px auto 0;
+  padding: 4px 10px;
+  border: 1px dashed var(--ihub-te-warn);
+  border-radius: 999px;
+  background: var(--ihub-te-warn-soft);
+  color: var(--ihub-te-warn);
+  font: 600 0.75rem var(--ihub-te-ui-font);
+  cursor: pointer;
+}
+
+.ihub-te-button-missing svg,
+.ihub-te-button-missing span { color: inherit; font-size: inherit; }
+
+.ihub-te-media-toolbar button.is-warn { box-shadow: inset 0 -2px 0 #fbbf24; }
+
+/* ---- Slash menu: groups, match highlight, Enter hint ---- */
+.ihub-te-slash-menu { width: 280px; max-height: 340px; }
+
+.ihub-te-slash-menu .ihub-te-slash-group,
+.ihub-te-slash-menu .ihub-te-slash-empty {
+  margin: 0;
+  padding: 8px 10px 4px;
+  font: 700 0.7rem var(--ihub-te-ui-font);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ihub-te-muted);
+}
+
+.ihub-te-slash-menu .ihub-te-slash-empty { padding: 10px; text-transform: none; letter-spacing: 0; font-weight: 500; font-size: 0.85rem; }
+
+.ihub-te-slash-item { position: relative; min-height: 44px; color: var(--ihub-te-text); }
+.ihub-te-slash-item:hover,
+.ihub-te-slash-item--selected { background: var(--ihub-te-hover); }
+.ihub-te-slash-item--selected { box-shadow: inset 2px 0 0 var(--ihub-te-accent); }
+.ihub-te-slash-item-icon { background: var(--ihub-te-hover); color: var(--ihub-te-text); }
+.ihub-te-slash-item--selected .ihub-te-slash-item-icon { background: var(--ihub-te-accent); color: var(--ihub-te-on-accent); }
+.ihub-te-slash-item-icon svg { color: inherit; }
+.ihub-te-slash-item-title { color: var(--ihub-te-text); }
+.ihub-te-slash-item-desc { color: var(--ihub-te-muted); opacity: 1; }
+
+.ihub-te-slash-item-title mark {
+  padding: 0;
+  border-radius: 2px;
+  background: transparent;
+  color: var(--ihub-te-accent);
+  font-weight: 800;
+}
+
+.ihub-te-slash-enter {
+  margin-left: auto;
+  padding: 1px 6px;
+  border: 1px solid var(--ihub-te-line);
+  border-radius: 4px;
+  font: 600 0.65rem var(--ihub-te-ui-font);
+  color: var(--ihub-te-muted);
+}
+
+/* ---- Floating "+" in compact mode: right end of the empty line ---- */
+.ihub-te-floating-wrapper.is-compact .ihub-te-floating-container { opacity: 0.7; }
+.ihub-te-floating-wrapper.is-compact .ihub-te-floating-btn { width: 32px; height: 32px; }
+.ihub-te-floating-wrapper.is-compact .ihub-te-floating-menu { left: auto; right: 0; }
+
+/* ---- Footer: quiet count ---- */
+.ihub-te-footer {
+  align-items: center;
+  min-height: 32px;
+  padding: 4px 12px;
+  border-top: 1px solid var(--ihub-te-line);
+}
+
+.ihub-te-footer .ihub-te-footer-text {
+  font-size: 0.72rem;
+  color: var(--ihub-te-muted);
+  opacity: 1;
+}
+
+.ihub-te-footer-count { margin-left: auto; font-variant-numeric: tabular-nums; }
+.ihub-te-footer .ihub-te-footer-count.is-near { color: var(--ihub-te-warn); font-weight: 600; }
+.ihub-te-footer .ihub-te-footer-count.is-over { color: var(--ihub-te-danger); font-weight: 700; }
+
+/* ---- Compact editors (phones, side panels) ---- */
+.ihub-te-wrapper--compact > .ihub-te-editor-area > .ihub-te-content-wrapper {
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
+
+.ihub-te-wrapper--compact .ihub-te-content { font-size: 1rem; }
+.ihub-te-wrapper--compact .ihub-te-toolbar { padding: 4px; }
+.ihub-te-toolbar-style.is-compact { width: 56px; padding: 0 6px; justify-content: center; }
+.ihub-te-wrapper--compact .ihub-te-footer { flex-direction: row; }
+
+/* Tap targets of at least 44px on touch screens. */
+@media (pointer: coarse) {
+  .ihub-te-toolbar-btn,
+  .ihub-te-toolbar-style { height: 44px; min-width: 44px; }
+  .ihub-te-bubble-btn { width: 2.5rem; height: 2.5rem; }
+  .ihub-te-settings .ihub-te-field input,
+  .ihub-te-settings .ihub-te-settings-primary { height: 44px; }
+}

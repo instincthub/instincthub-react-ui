@@ -1,3 +1,74 @@
+## 2026-12-01 - DateTimePicker re-rendered forever with any value: FIXED (unreleased)
+
+### Report
+Leadboard: a page with a `DateTimePicker` holding a value froze, and
+`router.push` from that page did nothing.
+
+### Finding
+`src/components/forms/DateTimePicker.tsx`: the effect that syncs the `value`
+prop called `setSelectedDate(parseInitialValue(value))`, which is a new `Date`
+object every run. `formatDisplayValue` is a `useCallback` keyed on
+`selectedDate` and is a dependency of that same effect, so each run created a
+new callback and ran the effect again. Any non-empty `value` looped.
+
+### Fix
+Keep the previous `Date` when the timestamp is unchanged
+(`setSelectedDate(prev => same time ? prev : parsed)`). Test:
+`src/components/forms/__tests__/quickFixes202612.test.tsx` (on the old code the
+test never finishes: the render loop hangs the runner).
+
+### Follow-ups
+- The same file is CRLF; edit it with tools that keep line endings.
+
+## 2026-12-01 - SearchableDropdown default label, no disabled; ToggleButton label side and dark track: FIXED (unreleased)
+
+### Report
+UI audit (docs/ui-audit-2026-12.md, F2 and F3), seen in Leadboard side panels.
+
+### Finding
+- `SearchableDropdown` defaulted `label` to "Select", so every instance without
+  a label still showed one; there was no way to disable it.
+- `ToggleButton` renders the label first and adds `ihub-toggle-reverse` for
+  `labelPosition="left"`, so the prop is inverted. Leadboard has about 20 call
+  sites tuned to the inverted behaviour, so flipping it would move them all.
+- `toggle.css` coloured the OFF track from `prefers-color-scheme: dark`, so a
+  light app on a dark OS drew a white track on a white page.
+
+### Fix
+- `SearchableDropdown`: no default label; `disabled` prop (no open, no clear,
+  `aria-disabled`, dimmed trigger).
+- `ToggleButton`: new `labelSide` that means what it says and wins over
+  `labelPosition`; `labelPosition` unchanged and documented as legacy.
+- OFF track dark style now keys off `html.DarkMode` / `.ihub-dark-mode`.
+Tests: `src/components/forms/__tests__/quickFixes202612.test.tsx`.
+
+### Follow-ups
+- `time-picker.css` still uses `prefers-color-scheme` (audit X2).
+
+## 2026-12-01 - Editor: stray "/" placeholder, 52px gutter on phones: FIXED (unreleased)
+
+### Report
+Leadboard campaign composer at 375px: text began about 130px in; an empty
+trailing line showed "Type '/' for commands" even when the editor wasn't focused.
+
+### Finding
+- The gutter padding was fixed at 52px (48px under 768px) whatever the width.
+- The placeholder function returned the "/" hint for any current empty node,
+  with or without focus or slash commands, and the CSS pushed it 47px right.
+
+### Fix
+- `IHubTextEditor` measures its width (`hooks/useElementWidth.ts`); under 640px
+  it adds `ihub-te-wrapper--compact` (1rem padding, no block handle, "+" at the
+  line end). The floating "+" changes placement through tippy's `onShow`, not a
+  React `key`: remounting a tippy-managed element threw `removeChild` and
+  crashed the page.
+- `placeholderFor()` in `hooks/useIHubEditor.ts`; CSS hides the hint on a
+  blurred editor. Tests: `ihub-editor/__tests__/chrome.test.ts`.
+
+### Follow-ups
+- Settings panels can still be clipped by a short editor's scroll area; they
+  scroll into view on open. A portal popover would fix it fully (audit E9, X5).
+
 ## 2026-11-25 - openConfirmDelete put the item name into HTML unescaped: FIXED (0.6.3)
 
 ### Report

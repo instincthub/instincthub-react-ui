@@ -6,6 +6,8 @@ interface SlashCommandState {
   isOpen: boolean;
   items: SlashCommandItem[];
   selectedIndex: number;
+  /** Text typed after "/". */
+  query: string;
   command: ((props: any) => void) | null;
   range: any;
   editor: any;
@@ -16,6 +18,7 @@ const INITIAL_STATE: SlashCommandState = {
   isOpen: false,
   items: [],
   selectedIndex: 0,
+  query: "",
   command: null,
   range: null,
   editor: null,
@@ -30,6 +33,7 @@ export default function useSlashCommands() {
       isOpen: true,
       items: props.items || [],
       selectedIndex: 0,
+      query: props.query || "",
       command: props.command,
       range: props.range,
       editor: props.editor,
@@ -54,7 +58,8 @@ export default function useSlashCommands() {
 
   const onKeyDown = useCallback(
     (event: KeyboardEvent) => {
-      if (!state.isOpen) return false;
+      // With no matches, let keys (Enter, arrows) reach the editor as usual.
+      if (!state.isOpen || state.items.length === 0) return false;
 
       if (event.key === "ArrowUp") {
         event.preventDefault();
@@ -104,6 +109,7 @@ export default function useSlashCommands() {
     isOpen: state.isOpen,
     items: state.items,
     selectedIndex: state.selectedIndex,
+    query: state.query,
     clientRect: state.clientRect,
     onStart,
     onExit,

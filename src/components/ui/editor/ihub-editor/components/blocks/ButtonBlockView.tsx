@@ -1,11 +1,12 @@
 "use client";
-import React, { useCallback, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { NodeViewWrapper, type NodeViewProps } from "@tiptap/react";
-import { AlignCenter, AlignLeft, AlignRight, Settings2, Trash2 } from "lucide-react";
+import { Link2Off, Settings2, Trash2 } from "lucide-react";
 import useDismiss from "./useDismiss";
-import ColorPalette, { BACKGROUND_COLORS, TEXT_COLORS } from "../ColorPalette";
+import ButtonSettingsPanel, { type ButtonPanelMode } from "./ButtonSettingsPanel";
+import { hasMissingLink } from "./buttonSettings";
 import { safeColor } from "../../extensions/colorUtils";
-import { buttonInlineStyle, safeButtonHref } from "../../extensions/ButtonBlock";
+import { buttonInlineStyle, safeButtonHref, type ButtonBlockAttrs } from "../../extensions/ButtonBlock";
 
 function styleObject(css: string): React.CSSProperties {
   return Object.fromEntries(
@@ -20,68 +21,84 @@ function styleObject(css: string): React.CSSProperties {
   ) as React.CSSProperties;
 }
 
+/** Read and clear the "just inserted, ask for details" flag set by setButtonBlock. */
+function takeOpenFlag(editor: NodeViewProps["editor"]): boolean {
+  const storage = (editor.storage as Record<string, { openSettingsOnMount?: boolean } | undefined>).buttonBlock;
+  if (!storage?.openSettingsOnMount) return false;
+  storage.openSettingsOnMount = false;
+  return true;
+}
+
 export default function ButtonBlockView({ node, updateAttributes, deleteNode, selected, editor }: NodeViewProps) {
   const editable = editor.isEditable;
-  const [open, setOpen] = useState(false);
+  const [mode, setMode] = useState<ButtonPanelMode | null>(null);
   const shellRef = useRef<HTMLDivElement>(null);
-  useDismiss(shellRef, open, useCallback(() => setOpen(false), []));
-  const bg = safeColor(node.attrs.bgColor, "#00838F");
-  const color = safeColor(node.attrs.textColor, "#FFFFFF");
-  const align = node.attrs.align || "center";
+  const close = useCallback(() => {
+    setMode(null);
+    editor.commands.focus();
+  }, [editor]);
+  useDismiss(shellRef, mode !== null, close);
+
+  useEffect(() => {
+    if (editable && takeOpenFlag(editor)) setMode("insert");
+  }, [editable, editor]);
+
+  const attrs = node.attrs as ButtonBlockAttrs;
+  const bg = safeColor(attrs.bgColor, "#00838F");
+  const color = safeColor(attrs.textColor, "#FFFFFF");
+  const align = attrs.align || "center";
+  const missingLink = hasMissingLink(attrs.href);
   const keep = (e: React.MouseEvent) => e.preventDefault();
-  const showPanel = editable && open;
+  const toggle = () => setMode((m) => (m ? null : "edit"));
 
   return (
-    <NodeViewWrapper ref={shellRef} className={`ihub-te-button-node ihub-te-block-shell${selected ? " is-selected" : ""}`} style={{ textAlign: align }} data-drag-handle>
+    <NodeViewWrapper
+      ref={shellRef}
+      className={`ihub-te-button-node ihub-te-block-shell${selected ? " is-selected" : ""}${mode ? " is-open" : ""}`}
+      style={{ textAlign: align }}
+      data-drag-handle
+    >
       <a
-        href={safeButtonHref(node.attrs.href)}
+        href={safeButtonHref(attrs.href)}
         className="ihub-te-button"
         style={styleObject(buttonInlineStyle(bg, color))}
         onClick={(e) => {
           if (editable) {
             e.preventDefault();
-            setOpen(true);
+            setMode("edit");
           }
         }}
         target="_blank"
         rel="noopener noreferrer"
       >
-        {node.attrs.label || "Click here"}
+        {attrs.label || "Click here"}
       </a>
+      {editable && missingLink && !mode && (
+        <button type="button" className="ihub-te-button-missing" contentEditable={false} onMouseDown={keep} onClick={() => setMode("edit")}>
+          <Link2Off size={14} aria-hidden="true" />
+          <span>No link yet. Add one</span>
+        </button>
+      )}
       {editable && (
         <div className="ihub-te-block-controls" contentEditable={false}>
-          <button type="button" title="Edit button" onMouseDown={keep} onClick={() => setOpen((v) => !v)} className={open ? "is-active" : ""}>
+          <button type="button" title="Edit button" aria-label="Edit button" onMouseDown={keep} onClick={toggle} className={mode ? "is-active" : ""}>
             <Settings2 size={14} />
           </button>
-          <button type="button" title="Delete button" className="is-danger" onMouseDown={keep} onClick={deleteNode}>
+          <button type="button" title="Delete button" aria-label="Delete button" className="is-danger" onMouseDown={keep} onClick={deleteNode}>
             <Trash2 size={14} />
           </button>
         </div>
       )}
-      {showPanel && (
-        <div className="ihub-te-block-popover ihub-te-button-panel" contentEditable={false} style={{ textAlign: "left" }}>
-          <label className="ihub-te-field">
-            <span className="ihub-te-palette-label">Label</span>
-            <input value={node.attrs.label} onChange={(e) => updateAttributes({ label: e.target.value })} />
-          </label>
-          <label className="ihub-te-field">
-            <span className="ihub-te-palette-label">Link</span>
-            <input type="url" value={node.attrs.href} placeholder="https://" onChange={(e) => updateAttributes({ href: e.target.value.trim() })} />
-          </label>
-          <ColorPalette label="Button" colors={BACKGROUND_COLORS} value={bg} allowClear={false} onChange={(c) => updateAttributes({ bgColor: c })} />
-          <ColorPalette label="Text" colors={TEXT_COLORS} value={color} allowClear={false} onChange={(c) => updateAttributes({ textColor: c })} />
-          <div className="ihub-te-popover-row">
-            <span className="ihub-te-palette-label">Align</span>
-            {(["left", "center", "right"] as const).map((value) => (
-              <button key={value} type="button" onMouseDown={keep} className={align === value ? "is-active" : ""} onClick={() => updateAttributes({ align: value })} title={`Align ${value}`}>
-                {value === "left" ? <AlignLeft size={14} /> : value === "center" ? <AlignCenter size={14} /> : <AlignRight size={14} />}
-              </button>
-            ))}
-            <button type="button" className="ihub-te-popover-done" onMouseDown={keep} onClick={() => setOpen(false)}>
-              Done
-            </button>
-          </div>
-        </div>
+      {editable && mode && (
+        <ButtonSettingsPanel
+          attrs={{ ...attrs, bgColor: bg, textColor: color, align }}
+          mode={mode}
+          onClose={close}
+          onSave={(next) => {
+            updateAttributes(next);
+            close();
+          }}
+        />
       )}
     </NodeViewWrapper>
   );

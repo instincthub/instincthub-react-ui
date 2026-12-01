@@ -54,6 +54,7 @@ import type {
 
 | Feature | Default | Description |
 |---------|---------|-------------|
+| `toolbar` | `false` | Slim sticky toolbar: text style, bold, italic, link, lists, quote, image, button, divider, undo, redo. Collapses into a "More" menu when narrow |
 | `bubbleMenu` | `true` | Floating toolbar on text selection |
 | `slashCommands` | `true` | "/" command menu |
 | `floatingAddButton` | `true` | "+" button on empty lines |
@@ -71,7 +72,7 @@ import type {
 | `toggles` | `true` | Collapsible toggle blocks |
 | `buttons` | `true` | CTA button blocks |
 | `preserveStyles` | `true` | Keep inline styles / email-table attributes from pasted or loaded HTML |
-| `characterCount` | `true` | Word/char count footer |
+| `characterCount` | `true` | Quiet word count; "N characters left" appears at 90% of `charLimit` |
 | `typography` | `true` | Smart typography (quotes, dashes) |
 
 ## Examples
@@ -208,7 +209,19 @@ All styles use the `.ihub-te-*` prefix. Key classes:
 - `.ihub-te-block-handle` / `.ihub-te-block-menu` — Hover handle ("+" and grip) and its options menu
 - `.ihub-te-drop-indicator`, `.ihub-te-drag-ghost`, `.ihub-te-block-dragging` — Drop line, pointer ghost and dimmed source while dragging
 
-Block, media and table styles live in `src/assets/css/ui/ihub-text-editor-blocks.css` (imported by `ui-index.css`).
+- `.ihub-te-toolbar` (with `.ihub-te-toolbar-btn`, `.ihub-te-toolbar-menu`): sticky toolbar
+- `.ihub-te-settings`: settings panels for buttons, banners and image alt text
+- `.ihub-te-wrapper--compact`: added when the editor is narrower than 640px (no gutter, icon style picker)
+
+Block, media and table styles live in `src/assets/css/ui/ihub-text-editor-blocks.css`; toolbar, settings panels, menus and footer in `ihub-text-editor-chrome.css` (both imported by `ui-index.css`).
+
+### Theming and dark mode
+
+Every editor colour is a `--ihub-te-*` custom property (accent, surface, text, muted, line, hover, soft, focus, danger, warn). Override them on `.ihub-te-wrapper` or `:root` to rebrand. Dark values apply under `html.DarkMode` or `.ihub-dark-mode`, and follow the OS (`prefers-color-scheme`) only when `<html>` has neither `DarkMode` nor `LightMode`. Wrap an editor in `.ihub-light-mode` to force light.
+
+### Buttons
+
+Inserting a button from the toolbar, `/` or `+` opens an "Add a button" panel that asks for the label and link (validated; bare domains get `https://`) and offers contrast-checked colour presets. `editor.commands.setButtonBlock({ href, label })` with an `href` inserts without the panel. A button with no valid link shows a "No link yet" chip in the editor only.
 
 ## Displaying IHubTextEditor Content
 

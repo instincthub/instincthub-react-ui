@@ -55,6 +55,23 @@ function uploadKinds(features: Required<IHubEditorFeatures>): MediaKind[] {
   return kinds;
 }
 
+/**
+ * Placeholder text for an empty node. The "/" hint only shows when slash
+ * commands are on and the editor has focus, so a blurred editor never shows a
+ * stray hint on its trailing empty line.
+ */
+export function placeholderFor(
+  node: { type: { name: string }; attrs: Record<string, unknown> },
+  editor: { isEmpty: boolean; isFocused: boolean },
+  placeholder: string,
+  slashCommands: boolean
+): string {
+  if (node.type.name === "heading") return `Heading ${node.attrs.level}`;
+  if (node.type.name === "toggleSummary") return "Toggle title";
+  if (editor.isEmpty) return placeholder;
+  return slashCommands && editor.isFocused ? "Type '/' for commands" : "";
+}
+
 /** Build the extension list for the enabled features. Exported for headless tests. */
 export function buildExtensions({
   placeholder = "Tell your story...",
@@ -80,11 +97,7 @@ export function buildExtensions({
     Image.configure({ HTMLAttributes: { class: "ihub-te-inline-image" } }),
     MediaBlock.configure({ uploaderRef, uploadKinds: uploadKinds(features) }),
     Placeholder.configure({
-      placeholder: ({ node, editor }) => {
-        if (node.type.name === "heading") return `Heading ${node.attrs.level}`;
-        if (node.type.name === "toggleSummary") return "Toggle title";
-        return editor.isEmpty ? placeholder : "Type '/' for commands";
-      },
+      placeholder: ({ node, editor }) => placeholderFor(node, editor, placeholder, features.slashCommands),
       showOnlyCurrent: true,
       includeChildren: true,
       emptyEditorClass: "ihub-te-empty",
