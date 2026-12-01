@@ -12,7 +12,7 @@ import { DEFAULT_FEATURES } from "../types";
 import { contrastRatio, hasMissingLink, matchPreset, validateButtonUrl, BUTTON_PRESETS } from "../components/blocks/buttonSettings";
 import { normalizeLinkUrl } from "../components/LinkPopover";
 import { actionsForFeatures } from "../components/toolbar/toolbarItems";
-import { filterMergeTags, groupMergeTags, mergeTagCommands, mergeTagText } from "../mergeTags";
+import { filterMergeTags, groupMergeTags, insertMergeTag, mergeTagCommands, mergeTagText, validMergeTags } from "../mergeTags";
 import { placePanel } from "../components/blocks/FloatingPanel";
 
 let editor: Editor;
@@ -206,6 +206,33 @@ describe("merge tags", () => {
     editor.commands.focus("end");
     first.command({ editor });
     expect(editor.getHTML()).toBe("<p>Dear{{first_name}}</p>");
+  });
+});
+
+describe("merge tag safety", () => {
+  const hostile = [
+    { tag: "first_name", label: "First name" },
+    { tag: '<img src=x onerror="alert(1)">', label: "Bad" },
+    { tag: "a}}<b>x</b>{{b", label: "Braces" },
+    { tag: "with space", label: "Space" },
+    { tag: "deal.value", label: "" },
+  ];
+
+  it("drops tags that aren't plain identifiers or have no label", () => {
+    expect(validMergeTags(hostile).map((t) => t.tag)).toEqual(["first_name"]);
+    expect(validMergeTags(undefined)).toEqual([]);
+    expect(mergeTagCommands(hostile)).toHaveLength(1);
+  });
+
+  it("inserts a tag as text, never as markup", () => {
+    editor = makeEditor("<p>Dear</p>");
+    insertMergeTag(editor.chain().focus("end"), '<img src=x onerror="alert(1)">').run();
+    const html = editor.getHTML();
+    expect(toDom(html).querySelector("img")).toBeNull();
+    expect(html).toContain("{{&lt;img");
+    // A raw string insert (the old code) would have created the element.
+    editor.chain().focus("end").insertContent('<img src="x">').run();
+    expect(toDom(editor.getHTML()).querySelector("img")).not.toBeNull();
   });
 });
 

@@ -1,3 +1,25 @@
+## 2026-12-01 - Merge tags were inserted as HTML: FIXED (unreleased, before any release)
+
+### Report
+Automated security review of commit 6e26062 (new `mergeTags` feature).
+
+### Finding
+The slash command and the toolbar "Insert field" menu called
+`insertContent("{{" + tag + "}}")`. tiptap parses a string as HTML, so a tag
+name such as `<img src=x onerror=...>` (tag lists can come from an API) would
+become markup in the document, and then in emails and blog posts.
+
+### Fix
+`insertMergeTag()` in `ihub-editor/mergeTags.ts` inserts a text node
+(`{ type: "text", text }`); both paths use it. `validMergeTags()` drops tags
+whose name isn't `/^[A-Za-z0-9_.]{1,64}$/` or that have no label; the slash
+commands, toolbar menu and `MergeTagChips` all go through it. Tests:
+`ihub-editor/__tests__/chrome.test.ts` ("merge tag safety"; the raw-string
+insert in the same test shows the old path creates an `<img>`).
+
+### Follow-ups
+- None. The feature had not shipped in a release.
+
 ## 2026-12-01 - DateInputPicker hour/minute boxes ignored typing; SearchObjectsFromDB re-added removed items: FIXED (unreleased)
 
 ### Report

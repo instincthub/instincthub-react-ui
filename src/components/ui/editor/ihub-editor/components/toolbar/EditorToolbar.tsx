@@ -5,7 +5,7 @@ import { Braces, ChevronDown, MoreHorizontal, Type } from "lucide-react";
 import type { IHubEditorFeatures } from "../../types";
 import LinkPopover from "../LinkPopover";
 import MergeTagMenu from "./MergeTagMenu";
-import { mergeTagText, type MergeTag } from "../../mergeTags";
+import { insertMergeTag, validMergeTags, type MergeTag } from "../../mergeTags";
 import useDismiss from "../blocks/useDismiss";
 import useElementWidth from "../../hooks/useElementWidth";
 import { TOOLBAR_FIT, computeVisibleCount } from "../../editorText";
@@ -60,7 +60,7 @@ export default function EditorToolbar({ editor, features, compact = false, merge
   const closeMenu = useCallback(() => setMenu(null), []);
   useDismiss(rootRef, menu !== null, closeMenu);
 
-  const hasTags = mergeTags.length > 0;
+  const hasTags = validMergeTags(mergeTags).length > 0;
   // Touch screens get 44px targets (see ihub-text-editor-chrome.css), so fewer fit.
   const fit = useMemo(() => {
     const coarse = typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches;
@@ -194,7 +194,7 @@ export default function EditorToolbar({ editor, features, compact = false, merge
             editor.commands.focus();
           }}
           onPick={(t) => {
-            editor.chain().focus().insertContent(mergeTagText(t.tag)).run();
+            insertMergeTag(editor.chain().focus(), t.tag).run();
             setMenu(null);
           }}
         />

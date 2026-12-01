@@ -1,7 +1,7 @@
 "use client";
 import React, { useEffect, useRef, useState } from "react";
 import { Check, Copy, Plus } from "lucide-react";
-import { groupMergeTags, mergeTagText, type MergeTag } from "../mergeTags";
+import { groupMergeTags, mergeTagText, validMergeTags, type MergeTag } from "../mergeTags";
 
 export interface MergeTagChipsProps {
   tags: MergeTag[];
@@ -64,7 +64,7 @@ export default function MergeTagChips({ tags, onInsert, grouped = true, classNam
     }
   };
 
-  const groups = grouped ? groupMergeTags(tags) : [{ category: "", tags }];
+  const groups = grouped ? groupMergeTags(tags) : [{ category: "", tags: validMergeTags(tags) }];
   const Icon = onInsert ? Plus : Copy;
 
   return (
