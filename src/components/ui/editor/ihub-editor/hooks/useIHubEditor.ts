@@ -70,6 +70,9 @@ export function placeholderFor(
 ): string {
   if (node.type.name === "heading") return `Heading ${node.attrs.level}`;
   if (node.type.name === "toggleSummary") return "Toggle title";
+  // Only text blocks get a hint; containers (table cells, list items, quotes)
+  // would stack a second copy on top of their empty paragraph.
+  if (node.type.name !== "paragraph") return "";
   if (editor.isEmpty) return placeholder;
   return slashCommands && editor.isFocused ? "Type '/' for commands" : "";
 }

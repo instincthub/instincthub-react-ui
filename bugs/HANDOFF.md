@@ -1,3 +1,36 @@
+## 2026-12-01 - Editor (0.7.0): table cells doubled the "/" hint, link field drew two boxes, preset picks looked dead: FIXED (unreleased)
+
+### Report
+Leadboard campaign composer (leadboardcrm.com/aiplaybook/campaigns/new),
+with screenshots: empty table cells showed "Type '/' for commands" twice,
+overlapping and wrapped; the toolbar link field had a box inside a box when
+focused; picking a style in "Add a button" did not seem to do anything.
+
+### Finding
+- Placeholder runs with `includeChildren: true`, so the focused table cell,
+  its row and its paragraph all got `data-placeholder`, and both the cell and
+  the paragraph drew the hint. In a narrow cell it also wrapped over the text.
+- The editor's keyboard focus ring (`.ihub-te-wrapper input:focus-visible`)
+  matched the link input, which is always `:focus-visible`, on top of the
+  wrapper's own `:focus-within` border.
+- The preset click did update the panel (checked in production), but the
+  button in the document kept its old colour until Insert, so nothing
+  visible changed next to the panel.
+
+### Fix
+- `placeholderFor()` gives only paragraphs (plus headings and toggle titles)
+  a hint; `ihub-text-editor.css` hides it inside `td`/`th`.
+- `ihub-text-editor-chrome.css`: the focus-ring rule skips
+  `.ihub-te-link-popover-input`, and that input has no outline of its own.
+- `ButtonSettingsPanel` takes `onPreview`; `ButtonBlockView` shows the draft
+  (colours, alignment, label) on the button while the panel is open and drops
+  it on close. Nothing is written to the document until Save, so the HTML is
+  unchanged. Tests: `chrome.test.ts` ("gives containers no hint"),
+  `toolbar.test.tsx` ("previews each change before Save").
+
+### Follow-ups
+- Release as 0.7.1 (0.7.0 is live on npm with these bugs).
+
 ## 2026-12-01 - Merge tags were inserted as HTML: FIXED (unreleased, before any release)
 
 ### Report

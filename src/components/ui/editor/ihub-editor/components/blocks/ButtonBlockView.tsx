@@ -33,10 +33,13 @@ function takeOpenFlag(editor: NodeViewProps["editor"]): boolean {
 export default function ButtonBlockView({ node, updateAttributes, deleteNode, selected, editor }: NodeViewProps) {
   const editable = editor.isEditable;
   const [mode, setMode] = useState<ButtonPanelMode | null>(null);
+  // Draft from the open settings panel, shown on the button until Save or close.
+  const [preview, setPreview] = useState<ButtonBlockAttrs | null>(null);
   const shellRef = useRef<HTMLDivElement>(null);
   const linkRef = useRef<HTMLAnchorElement>(null);
   const close = useCallback(() => {
     setMode(null);
+    setPreview(null);
     editor.commands.focus();
   }, [editor]);
   useDismiss(shellRef, mode !== null, close);
@@ -49,22 +52,27 @@ export default function ButtonBlockView({ node, updateAttributes, deleteNode, se
   const bg = safeColor(attrs.bgColor, "#00838F");
   const color = safeColor(attrs.textColor, "#FFFFFF");
   const align = attrs.align || "center";
+  const shown = mode && preview ? preview : null;
+  const shownBg = shown ? safeColor(shown.bgColor, bg) : bg;
+  const shownColor = shown ? safeColor(shown.textColor, color) : color;
+  const shownAlign = shown?.align || align;
+  const shownLabel = (shown?.label || "").trim() || attrs.label || "Click here";
   const missingLink = hasMissingLink(attrs.href);
   const keep = (e: React.MouseEvent) => e.preventDefault();
-  const toggle = () => setMode((m) => (m ? null : "edit"));
+  const toggle = () => (mode ? close() : setMode("edit"));
 
   return (
     <NodeViewWrapper
       ref={shellRef}
       className={`ihub-te-button-node ihub-te-block-shell${selected ? " is-selected" : ""}${mode ? " is-open" : ""}`}
-      style={{ textAlign: align }}
+      style={{ textAlign: shownAlign }}
       data-drag-handle
     >
       <a
         ref={linkRef}
         href={safeButtonHref(attrs.href)}
         className="ihub-te-button"
-        style={styleObject(buttonInlineStyle(bg, color))}
+        style={styleObject(buttonInlineStyle(shownBg, shownColor))}
         onClick={(e) => {
           if (editable) {
             e.preventDefault();
@@ -74,7 +82,7 @@ export default function ButtonBlockView({ node, updateAttributes, deleteNode, se
         target="_blank"
         rel="noopener noreferrer"
       >
-        {attrs.label || "Click here"}
+        {shownLabel}
       </a>
       {editable && missingLink && !mode && (
         <button type="button" className="ihub-te-button-missing" contentEditable={false} onMouseDown={keep} onClick={() => setMode("edit")}>
@@ -98,6 +106,7 @@ export default function ButtonBlockView({ node, updateAttributes, deleteNode, se
           attrs={{ ...attrs, bgColor: bg, textColor: color, align }}
           mode={mode}
           onClose={close}
+          onPreview={setPreview}
           onSave={(next) => {
             updateAttributes(next);
             close();
