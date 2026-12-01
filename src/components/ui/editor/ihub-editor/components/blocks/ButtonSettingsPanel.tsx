@@ -17,9 +17,9 @@ export interface ButtonSettingsPanelProps {
 }
 
 const ALIGNS = [
-  { value: "left", label: "Align left", Icon: AlignLeft },
-  { value: "center", label: "Align centre", Icon: AlignCenter },
-  { value: "right", label: "Align right", Icon: AlignRight },
+  { value: "left", label: "Left", Icon: AlignLeft },
+  { value: "center", label: "Centre", Icon: AlignCenter },
+  { value: "right", label: "Right", Icon: AlignRight },
 ] as const;
 
 /**
@@ -176,24 +176,29 @@ export default function ButtonSettingsPanel({ attrs, mode, onSave, onClose, onPr
         </p>
       )}
 
-      <div className="ihub-te-settings-foot">
-        <div className="ihub-te-segmented" role="radiogroup" aria-label="Alignment">
+      <div className="ihub-te-field">
+        <span className="ihub-te-field-label" id={`${uid}-position`}>
+          Position
+        </span>
+        <div className="ihub-te-segmented ihub-te-segmented--full" role="radiogroup" aria-labelledby={`${uid}-position`}>
           {ALIGNS.map(({ value, label, Icon }) => (
             <button
               key={value}
               type="button"
               role="radio"
               aria-checked={draft.align === value}
-              aria-label={label}
-              title={label}
               className={draft.align === value ? "is-active" : ""}
               onMouseDown={keep}
               onClick={() => set({ align: value })}
             >
-              <Icon size={16} />
+              <Icon size={16} aria-hidden="true" />
+              <span>{label}</span>
             </button>
           ))}
         </div>
+      </div>
+
+      <div className="ihub-te-settings-foot">
         <button type="button" className="ihub-te-settings-primary" onMouseDown={keep} onClick={save}>
           {isInsert ? "Insert button" : "Save"}
         </button>
