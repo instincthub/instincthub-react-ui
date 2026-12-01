@@ -212,6 +212,14 @@ describe("button settings panel", () => {
     expect(onSave).toHaveBeenCalledWith({ ...attrs, href: "https://example.com", bgColor: "#1A2535", textColor: "#FFFFFF" });
   });
 
+  it("previews each change before Save so a preset pick shows on the button", async () => {
+    const onPreview = vi.fn();
+    await renderPanel({ onPreview });
+    const blue = Array.from(container.querySelectorAll<HTMLButtonElement>(".ihub-te-preset")).find((b) => b.textContent === "Blue")!;
+    act(() => blue.click());
+    expect(onPreview).toHaveBeenLastCalledWith(expect.objectContaining({ bgColor: "#1D4ED8", textColor: "#FFFFFF" }));
+  });
+
   it("warns about low contrast custom colours", async () => {
     await renderPanel({ attrs: { ...attrs, bgColor: "#F3F4F6", textColor: "#FFFFFF" } });
     expect(container.querySelector(".ihub-te-settings-warn")?.textContent).toMatch(/Low contrast/);

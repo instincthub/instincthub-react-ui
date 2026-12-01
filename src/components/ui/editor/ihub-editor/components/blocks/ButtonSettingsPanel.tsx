@@ -12,6 +12,8 @@ export interface ButtonSettingsPanelProps {
   mode: ButtonPanelMode;
   onSave: (attrs: ButtonBlockAttrs) => void;
   onClose: () => void;
+  /** Called with the draft on every change so the button can show it before Save. */
+  onPreview?: (attrs: ButtonBlockAttrs) => void;
 }
 
 const ALIGNS = [
@@ -25,7 +27,7 @@ const ALIGNS = [
  * (or custom colours) and alignment. Enter saves, Esc closes. Nothing is
  * written to the document until Save, so a half-typed link never ships.
  */
-export default function ButtonSettingsPanel({ attrs, mode, onSave, onClose }: ButtonSettingsPanelProps) {
+export default function ButtonSettingsPanel({ attrs, mode, onSave, onClose, onPreview }: ButtonSettingsPanelProps) {
   const uid = useId();
   const isInsert = mode === "insert";
   const [draft, setDraft] = useState<ButtonBlockAttrs>(() => ({
@@ -40,6 +42,10 @@ export default function ButtonSettingsPanel({ attrs, mode, onSave, onClose }: Bu
   useEffect(() => {
     labelRef.current?.focus({ preventScroll: true });
   }, []);
+
+  useEffect(() => {
+    onPreview?.(draft);
+  }, [draft, onPreview]);
 
   const urlCheck = validateButtonUrl(draft.href);
   const labelMissing = !draft.label.trim();

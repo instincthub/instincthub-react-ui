@@ -177,6 +177,11 @@ html.DarkMode,
   content: none;
 }
 
+/* Table cells are too narrow for the hint; it wrapped over the cell text. */
+.ihub-te-content :is(td, th) .is-empty[data-placeholder]::before {
+  content: none;
+}
+
 /* Slightly different style when entire editor is empty */
 .ihub-te-content .is-empty.is-editor-empty[data-placeholder]::before {
   font-style: italic;

@@ -95,6 +95,12 @@ describe("placeholder", () => {
     expect(placeholderFor(para, { isEmpty: false, isFocused: true }, "Write…", false)).toBe("");
   });
 
+  it("gives containers no hint, so a table cell never stacks two", () => {
+    for (const name of ["tableCell", "tableHeader", "listItem", "blockquote"]) {
+      expect(placeholderFor({ type: { name }, attrs: {} }, { isEmpty: false, isFocused: true }, "Write…", true)).toBe("");
+    }
+  });
+
   it("names headings", () => {
     expect(placeholderFor({ type: { name: "heading" }, attrs: { level: 2 } }, { isEmpty: false, isFocused: true }, "", true)).toBe("Heading 2");
   });

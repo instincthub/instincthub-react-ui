@@ -4,11 +4,19 @@
    ============================================ */
 
 /* ---- Focus rings: visible for keyboard users only ---- */
-.ihub-te-wrapper :is(button, input, [role="option"]):focus-visible,
+.ihub-te-wrapper :is(button, input:not(.ihub-te-link-popover-input), [role="option"]):focus-visible,
 .ihub-te-slash-menu :is(button):focus-visible,
-.ihub-te-bubble-menu :is(button, input):focus-visible {
+.ihub-te-bubble-menu :is(button, input:not(.ihub-te-link-popover-input)):focus-visible {
   outline: 2px solid var(--ihub-te-focus);
   outline-offset: 1px;
+}
+
+/* The link field shows focus on its wrapper (:focus-within); a second ring on
+   the input drew a box inside the box. */
+.ihub-te-link-popover-input:focus,
+.ihub-te-link-popover-input:focus-visible {
+  outline: none;
+  box-shadow: none;
 }
 
 /* ---- Sticky toolbar ---- */
