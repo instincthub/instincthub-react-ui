@@ -220,6 +220,19 @@ describe("button settings panel", () => {
     expect(onPreview).toHaveBeenLastCalledWith(expect.objectContaining({ bgColor: "#1D4ED8", textColor: "#FFFFFF" }));
   });
 
+  it("has a labelled Position choice, centre by default, saved on the button", async () => {
+    const { onSave, href } = await renderPanel();
+    const group = container.querySelector<HTMLElement>('[role="radiogroup"][aria-labelledby]')!;
+    expect(document.getElementById(group.getAttribute("aria-labelledby")!)?.textContent).toBe("Position");
+    const options = Array.from(group.querySelectorAll<HTMLButtonElement>('[role="radio"]'));
+    expect(options.map((o) => o.textContent)).toEqual(["Left", "Centre", "Right"]);
+    expect(options[1].getAttribute("aria-checked")).toBe("true");
+    act(() => options[0].click());
+    type(href, "example.com");
+    act(() => Array.from(container.querySelectorAll("button")).find((b) => b.textContent === "Save")!.click());
+    expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ align: "left" }));
+  });
+
   it("warns about low contrast custom colours", async () => {
     await renderPanel({ attrs: { ...attrs, bgColor: "#F3F4F6", textColor: "#FFFFFF" } });
     expect(container.querySelector(".ihub-te-settings-warn")?.textContent).toMatch(/Low contrast/);

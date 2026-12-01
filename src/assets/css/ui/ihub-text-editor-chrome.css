@@ -321,6 +321,18 @@
   cursor: pointer;
 }
 
+/* Full-width variant with text labels (button Position). */
+.ihub-te-segmented--full { display: flex; width: 100%; }
+.ihub-te-settings .ihub-te-segmented--full button {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
 .ihub-te-settings .ihub-te-segmented button:hover { color: var(--ihub-te-text); background: var(--ihub-te-hover); }
 .ihub-te-settings .ihub-te-segmented button.is-active { background: var(--ihub-te-soft); color: var(--ihub-te-accent); }
 
