@@ -10,6 +10,8 @@ import React, {
   ChangeEvent,
   FocusEvent,
 } from "react";
+import CompactDateInput from "./CompactDateInput";
+import { nextTwoDigit } from "./dateInputUtils";
 
 /**
  * A comprehensive date input component with built-in calendar picker, date validation, and optional time selection.
@@ -46,7 +48,7 @@ import React, {
  * @prop {boolean} showQuickActions - Whether to show Today/Clear quick action buttons
  * @prop {string} ariaLabel - Accessibility label for screen readers
  */
-const DateInputPicker: React.FC<DateInputPickerPropsType> = ({
+const SegmentedDateInputPicker: React.FC<DateInputPickerPropsType> = ({
   label,
   value = "",
   onChange,
@@ -238,21 +240,23 @@ const DateInputPicker: React.FC<DateInputPickerPropsType> = ({
     }
   };
 
+  // The boxes start at "00", so a typed digit arrives as "001": keep the last
+  // two digits (nextTwoDigit). Slicing the first two ignored every keystroke.
   const handleHoursChange = (e: ChangeEvent<HTMLInputElement>) => {
-    const newHours = e.target.value.slice(0, 2);
-    if (/^\d*$/.test(newHours) && parseInt(newHours) <= 23) {
-      setHours(newHours);
-      updateDateTime(year, month, day, newHours, minutes);
-    }
+    const newHours = nextTwoDigit(e.target.value, 23);
+    if (newHours === null) return;
+    setHours(newHours);
+    if (newHours) updateDateTime(year, month, day, newHours, minutes);
   };
 
   const handleMinutesChange = (e: ChangeEvent<HTMLInputElement>) => {
-    const newMinutes = e.target.value.slice(0, 2);
-    if (/^\d*$/.test(newMinutes) && parseInt(newMinutes) <= 59) {
-      setMinutes(newMinutes);
-      updateDateTime(year, month, day, hours, newMinutes);
-    }
+    const newMinutes = nextTwoDigit(e.target.value, 59);
+    if (newMinutes === null) return;
+    setMinutes(newMinutes);
+    if (newMinutes) updateDateTime(year, month, day, hours, newMinutes);
   };
+
+  const selectOnFocus = (e: FocusEvent<HTMLInputElement>) => e.target.select();
 
   // Update date from individual fields
   const updateDate = (y: string, m: string, d: string) => {
@@ -744,9 +748,10 @@ const DateInputPicker: React.FC<DateInputPickerPropsType> = ({
                   className="ihub-date-input"
                   value={hours}
                   onChange={handleHoursChange}
+                  onFocus={selectOnFocus}
                   onBlur={handleBlur}
                   placeholder="HH"
-                  maxLength={2}
+                  inputMode="numeric"
                   disabled={disabled}
                   aria-label={`Hours ${ariaLabel || label}`}
                 />
@@ -756,9 +761,10 @@ const DateInputPicker: React.FC<DateInputPickerPropsType> = ({
                   className="ihub-date-input"
                   value={minutes}
                   onChange={handleMinutesChange}
+                  onFocus={selectOnFocus}
                   onBlur={handleBlur}
                   placeholder="MM"
-                  maxLength={2}
+                  inputMode="numeric"
                   disabled={disabled}
                   aria-label={`Minutes ${ariaLabel || label}`}
                 />
@@ -816,5 +822,13 @@ const DateInputPicker: React.FC<DateInputPickerPropsType> = ({
     </div>
   );
 };
+
+/**
+ * `variant="compact"` renders one native date field (and one time field with
+ * `includeTime`) plus quick picks; it fits a 320px panel. The default
+ * `"segmented"` keeps the year / month / day boxes and calendar.
+ */
+const DateInputPicker: React.FC<DateInputPickerPropsType> = (props) =>
+  props.variant === "compact" ? <CompactDateInput {...props} /> : <SegmentedDateInputPicker {...props} />;
 
 export default DateInputPicker;

@@ -1,3 +1,48 @@
+## 2026-12-01 - DateInputPicker hour/minute boxes ignored typing; SearchObjectsFromDB re-added removed items: FIXED (unreleased)
+
+### Report
+Leadboard campaign side panel: typing an hour into DateInputPicker (`includeTime`)
+did nothing, so the team replaced it with native inputs. The audience picker
+(SearchObjectsFromDB) was rebuilt in Leadboard too.
+
+### Finding
+- `DateInputPicker`: the hour box holds "00" and had `maxLength={2}`, so the
+  browser blocked any further digit; the handler also kept the first two
+  characters (`"001".slice(0, 2)` is "00") and rejected an emptied box
+  (`parseInt("")` is NaN). Minutes had the same code.
+- `SearchObjectsFromDB`: the remove icon sat inside the result row, so its
+  click also ran the row's select handler; with `limitSelect={1}` that put the
+  item straight back. It also `console.log`ged on every render (like the
+  redux-logger bug) and put the search text into the URL unencoded.
+
+### Fix
+- `nextTwoDigit()` in `forms/dateInputUtils.ts` keeps the last two digits;
+  no `maxLength`, select on focus, `inputMode="numeric"`. New
+  `variant="compact"` (`forms/CompactDateInput.tsx`).
+- SearchObjectsFromDB rebuilt on pure helpers (`forms/searchObjectsUtils.ts`):
+  rows toggle, chips remove, `onChange` gets a plain array, query encoded,
+  debug logging removed.
+Tests: `src/components/forms/__tests__/followUps202612.test.tsx`.
+
+### Follow-ups
+- Make `variant="compact"` the default in a later minor.
+- The docs site still lays out at 473px on a 375px phone (audit X4).
+
+## 2026-12-01 - Editor table toolbar widened the page on phones: FIXED (unreleased)
+
+### Report
+Found while checking the examples site at 375px: the page scrolled sideways.
+
+### Finding
+`.ihub-te-table-toolbar` is one `fit-content` row (~375px). Inside a phone-width
+editor it overflowed and the browser widened the layout viewport to fit it.
+
+### Fix
+The toolbar wraps inside the editor (`ihub-text-editor-chrome.css`).
+
+### Follow-ups
+- None.
+
 ## 2026-12-01 - DateTimePicker re-rendered forever with any value: FIXED (unreleased)
 
 ### Report

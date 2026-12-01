@@ -16,7 +16,6 @@ export default function AltTextPopover({ value, onSave, onClose }: AltTextPopove
   const panelRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     inputRef.current?.select();
-    panelRef.current?.scrollIntoView?.({ block: "nearest" });
   }, []);
   const keep = (e: React.MouseEvent) => e.preventDefault();
 

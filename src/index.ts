@@ -88,7 +88,7 @@ export type { S3UploadResponseType, S3MultiUploaderProps, PresignedUploadResult 
 
 // UI Components
 export { default as CustomTextEditor } from "./components/ui/editor/CustomTextEditor";
-export { default as IHubTextEditor } from "./components/ui/editor/ihub-editor";
+export { default as IHubTextEditor, MergeTagChips } from "./components/ui/editor/ihub-editor";
 export type {
   IHubTextEditorProps,
   IHubEditorFeatures,
@@ -98,6 +98,8 @@ export type {
   UploadedFileResult,
   EditorPresignResult,
   MediaKind,
+  MergeTag,
+  MergeTagChipsProps,
 } from "./components/ui/editor/ihub-editor";
 export { default as ContentViewer } from "./components/ui/viewer/ContentViewer";
 export { default as ContentViewOrEdit } from "./components/ui/viewer/ContentViewOrEdit";

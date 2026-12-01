@@ -41,7 +41,7 @@ describe("DateTimePicker", () => {
     let renders = 0;
     const Probe = () => {
       renders += 1;
-      return <DateTimePicker value="2026-12-01T10:30:00" onChange={() => undefined} />;
+      return <DateTimePicker label="Send at" value="2026-12-01T10:30:00" onChange={() => undefined} />;
     };
     render(<Probe />);
     const settled = renders;

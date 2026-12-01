@@ -1,5 +1,6 @@
 import { Extension } from "@tiptap/react";
 import type { AnyExtension } from "@tiptap/core";
+import type { MergeTag } from "./mergeTags";
 
 /** Kinds of uploadable / embeddable media blocks. */
 export type MediaKind = "image" | "video" | "audio" | "pdf" | "file" | "embed";
@@ -85,6 +86,12 @@ export interface IHubTextEditorProps {
   lastUpdated?: string;
   readOnly?: boolean;
   extensions?: Array<Extension | AnyExtension>;
+  /**
+   * Personalisation fields such as {{first_name}}. They appear in the slash
+   * menu under "Merge tags" and, with `features.toolbar`, in an "Insert field"
+   * menu. Read when the editor mounts.
+   */
+  mergeTags?: MergeTag[];
 }
 
 export interface IHubEditorFeatures {

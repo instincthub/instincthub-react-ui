@@ -303,36 +303,76 @@
   }
 }
 
-/* Dark mode support */
+/* Dark mode follows the app theme (html.DarkMode / .ihub-dark-mode). The OS
+   setting applies only when <html> has neither DarkMode nor LightMode, so a
+   light app on a dark OS stays light. */
+html.DarkMode .ihub-time-input-container,
+.ihub-dark-mode .ihub-time-input-container {
+  background: var(--DarkBackground, #2d3748);
+  border-color: var(--DarkBorder, #4a5568);
+}
+
+html.DarkMode .ihub-time-picker-container,
+.ihub-dark-mode .ihub-time-picker-container {
+  background: var(--DarkBackground, #2d3748);
+  border-color: var(--DarkBorder, #4a5568);
+}
+
+html.DarkMode .ihub-time-picker-header,
+.ihub-dark-mode .ihub-time-picker-header {
+  background: var(--DarkSecondary, #4a5568);
+  color: var(--DarkText, #e2e8f0);
+}
+
+html.DarkMode .ihub-time-option,
+.ihub-dark-mode .ihub-time-option {
+  color: var(--DarkText, #e2e8f0);
+}
+
+html.DarkMode .ihub-time-option:hover,
+.ihub-dark-mode .ihub-time-option:hover {
+  background: var(--DarkHover, #4a5568);
+}
+
+html.DarkMode .ihub-time-input,
+.ihub-dark-mode .ihub-time-input {
+  color: var(--DarkText, #e2e8f0);
+}
+
+html.DarkMode .ihub-time-separator,
+.ihub-dark-mode .ihub-time-separator {
+  color: var(--DarkText, #e2e8f0);
+}
+
 @media (prefers-color-scheme: dark) {
-  .ihub-time-input-container {
+  html:not(.DarkMode):not(.LightMode) .ihub-time-input-container {
     background: var(--DarkBackground, #2d3748);
     border-color: var(--DarkBorder, #4a5568);
   }
 
-  .ihub-time-picker-container {
+  html:not(.DarkMode):not(.LightMode) .ihub-time-picker-container {
     background: var(--DarkBackground, #2d3748);
     border-color: var(--DarkBorder, #4a5568);
   }
 
-  .ihub-time-picker-header {
+  html:not(.DarkMode):not(.LightMode) .ihub-time-picker-header {
     background: var(--DarkSecondary, #4a5568);
     color: var(--DarkText, #e2e8f0);
   }
 
-  .ihub-time-option {
+  html:not(.DarkMode):not(.LightMode) .ihub-time-option {
     color: var(--DarkText, #e2e8f0);
   }
 
-  .ihub-time-option:hover {
+  html:not(.DarkMode):not(.LightMode) .ihub-time-option:hover {
     background: var(--DarkHover, #4a5568);
   }
 
-  .ihub-time-input {
+  html:not(.DarkMode):not(.LightMode) .ihub-time-input {
     color: var(--DarkText, #e2e8f0);
   }
 
-  .ihub-time-separator {
+  html:not(.DarkMode):not(.LightMode) .ihub-time-separator {
     color: var(--DarkText, #e2e8f0);
   }
 }

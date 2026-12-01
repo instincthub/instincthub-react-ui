@@ -219,6 +219,25 @@ Block, media and table styles live in `src/assets/css/ui/ihub-text-editor-blocks
 
 Every editor colour is a `--ihub-te-*` custom property (accent, surface, text, muted, line, hover, soft, focus, danger, warn). Override them on `.ihub-te-wrapper` or `:root` to rebrand. Dark values apply under `html.DarkMode` or `.ihub-dark-mode`, and follow the OS (`prefers-color-scheme`) only when `<html>` has neither `DarkMode` nor `LightMode`. Wrap an editor in `.ihub-light-mode` to force light.
 
+### Merge tags
+
+Pass `mergeTags` (`{ tag, label, description?, category? }[]`) to offer personalisation fields. They appear in the slash menu under "Merge tags" and, with `features.toolbar`, in a searchable "Insert field" menu; both insert `{{tag}}` at the caret. For fields outside the editor (subject line, SMS), use `MergeTagChips`:
+
+```tsx
+import { IHubTextEditor, MergeTagChips, type MergeTag } from "@instincthub/react-ui";
+
+const TAGS: MergeTag[] = [{ tag: "first_name", label: "First name", category: "Contact" }];
+
+<IHubTextEditor mergeTags={TAGS} features={{ toolbar: true }} />
+<MergeTagChips tags={TAGS} onInsert={(text) => setSubject((s) => s + text)} />
+```
+
+Without `onInsert`, a chip copies `{{tag}}` to the clipboard.
+
+### Settings panels
+
+Button, banner and image settings render in a fixed layer on `<body>` (`.ihub-te-portal`), placed next to the block and kept inside the viewport, so a short editor never clips them.
+
 ### Buttons
 
 Inserting a button from the toolbar, `/` or `+` opens an "Add a button" panel that asks for the label and link (validated; bare domains get `https://`) and offers contrast-checked colour presets. `editor.commands.setButtonBlock({ href, label })` with an `href` inserts without the panel. A button with no valid link shows a "No link yet" chip in the editor only.

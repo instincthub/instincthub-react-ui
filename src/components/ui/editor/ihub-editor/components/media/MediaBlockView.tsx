@@ -1,5 +1,5 @@
 "use client";
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { NodeViewWrapper, type NodeViewProps } from "@tiptap/react";
 import { AlignCenter, AlignLeft, AlignRight, Download, RefreshCw, Trash2, Type } from "lucide-react";
 import type { MediaKind } from "../../types";
@@ -9,6 +9,7 @@ import { beginUpload, getUpload, newUploadId, subscribeUpload, type UploadStatus
 import MediaPlaceholder from "./MediaPlaceholder";
 import MediaPreview from "./MediaPreview";
 import AltTextPopover from "./AltTextPopover";
+import FloatingPanel from "../blocks/FloatingPanel";
 
 const WIDTHS: Array<{ label: string; value: string | null }> = [
   { label: "S", value: "33%" },
@@ -37,6 +38,7 @@ export default function MediaBlockView({ node, updateAttributes, deleteNode, sel
   const [status, setStatus] = useState<UploadStatus | undefined>(() => getUpload(attrs.pendingId));
   const [error, setError] = useState<string | null>(attrs.uploadError ?? null);
   const [altOpen, setAltOpen] = useState(false);
+  const toolbarRef = useRef<HTMLDivElement>(null);
   const editable = editor.isEditable;
 
   // Follow the upload for this block; it lives in the registry, not in this view.
@@ -122,7 +124,7 @@ export default function MediaBlockView({ node, updateAttributes, deleteNode, sel
       )}
 
       {editable && !uploading && (
-        <div className="ihub-te-media-toolbar" contentEditable={false}>
+        <div ref={toolbarRef} className="ihub-te-media-toolbar" contentEditable={false}>
           {showWidth && (
             <>
               {(["left", "center", "right"] as const).map((value) => (
@@ -164,14 +166,16 @@ export default function MediaBlockView({ node, updateAttributes, deleteNode, sel
       )}
 
       {editable && altOpen && attrs.kind === "image" && (
-        <AltTextPopover
-          value={attrs.name || ""}
-          onClose={() => setAltOpen(false)}
-          onSave={(alt) => {
-            updateAttributes({ name: alt || null });
-            setAltOpen(false);
-          }}
-        />
+        <FloatingPanel anchorRef={toolbarRef} align="end">
+          <AltTextPopover
+            value={attrs.name || ""}
+            onClose={() => setAltOpen(false)}
+            onSave={(alt) => {
+              updateAttributes({ name: alt || null });
+              setAltOpen(false);
+            }}
+          />
+        </FloatingPanel>
       )}
 
       {error && <p className="ihub-te-media-error" role="alert">{error}</p>}

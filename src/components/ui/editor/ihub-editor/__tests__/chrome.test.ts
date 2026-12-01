@@ -12,6 +12,8 @@ import { DEFAULT_FEATURES } from "../types";
 import { contrastRatio, hasMissingLink, matchPreset, validateButtonUrl, BUTTON_PRESETS } from "../components/blocks/buttonSettings";
 import { normalizeLinkUrl } from "../components/LinkPopover";
 import { actionsForFeatures } from "../components/toolbar/toolbarItems";
+import { filterMergeTags, groupMergeTags, mergeTagCommands, mergeTagText } from "../mergeTags";
+import { placePanel } from "../components/blocks/FloatingPanel";
 
 let editor: Editor;
 afterEach(() => editor?.destroy());
@@ -180,5 +182,56 @@ describe("button insert flow", () => {
     expect(css(link, "color")).toBe("rgb(255, 255, 255)");
     expect(css(link, "border-radius")).toBe("6px");
     expect(css(link, "text-decoration")).toBe("none");
+  });
+});
+
+describe("merge tags", () => {
+  const tags = [
+    { tag: "first_name", label: "First name", category: "Contact" },
+    { tag: "company_name", label: "Company name", description: "Your company", category: "Company" },
+    { tag: "email", label: "Email", category: "Contact" },
+  ];
+
+  it("filters by label, tag and description, and groups in first-seen order", () => {
+    expect(mergeTagText("x")).toBe("{{x}}");
+    expect(filterMergeTags(tags, "company").map((t) => t.tag)).toEqual(["company_name"]);
+    expect(filterMergeTags(tags, "_name").map((t) => t.tag)).toEqual(["first_name", "company_name"]);
+    expect(groupMergeTags(tags).map((g) => [g.category, g.tags.length])).toEqual([["Contact", 2], ["Company", 1]]);
+  });
+
+  it("adds slash commands that insert the tag", () => {
+    editor = makeEditor("<p>Dear</p>");
+    const [first] = mergeTagCommands(tags);
+    expect(first).toMatchObject({ title: "First name", description: "{{first_name}}", group: "Merge tags" });
+    editor.commands.focus("end");
+    first.command({ editor });
+    expect(editor.getHTML()).toBe("<p>Dear{{first_name}}</p>");
+  });
+});
+
+describe("floating panel placement", () => {
+  const viewport = { width: 375, height: 700 };
+  const panel = { width: 300, height: 400 };
+
+  it("goes below the anchor when it fits, centred and clamped to the viewport", () => {
+    const anchor = { top: 100, left: 20, width: 120, height: 40 };
+    const pos = placePanel(anchor, panel, viewport, "center");
+    expect(pos.side).toBe("below");
+    expect(pos.top).toBe(148);
+    expect(pos.left).toBe(8);
+  });
+
+  it("flips above when there is more room there", () => {
+    const anchor = { top: 560, left: 200, width: 100, height: 40 };
+    const pos = placePanel(anchor, panel, viewport, "end");
+    expect(pos.side).toBe("above");
+    expect(pos.top).toBe(560 - 8 - 400);
+    // End-aligned: right edges line up (left 0), clamped to the 8px margin.
+    expect(pos.left).toBe(8);
+  });
+
+  it("never starts above the viewport when the panel is taller than the space", () => {
+    const pos = placePanel({ top: 300, left: 0, width: 50, height: 40 }, { width: 200, height: 900 }, viewport, "start");
+    expect(pos.top).toBe(8);
   });
 });

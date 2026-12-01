@@ -9,6 +9,14 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite
 import IHubTextEditor from "../IHubTextEditor";
 import ButtonSettingsPanel from "../components/blocks/ButtonSettingsPanel";
 import type { ButtonBlockAttrs } from "../extensions/ButtonBlock";
+import MergeTagChips from "../components/MergeTagChips";
+import type { MergeTag } from "../mergeTags";
+
+const TAGS: MergeTag[] = [
+  { tag: "first_name", label: "First name", category: "Contact" },
+  { tag: "email", label: "Email", category: "Contact" },
+  { tag: "company_name", label: "Company name", category: "Company" },
+];
 
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -111,7 +119,7 @@ describe("editor toolbar", () => {
     const onChange = vi.fn();
     await render(<IHubTextEditor content="<p>Intro</p>" onChange={onChange} features={TOOLBAR} />);
     await act(async () => button("Button")!.click());
-    const dialog = container.querySelector('[role="dialog"][aria-label="Add a button"]')!;
+    const dialog = document.querySelector('[role="dialog"][aria-label="Add a button"]')!;
     expect(dialog).not.toBeNull();
     const [labelInput, hrefInput] = Array.from(dialog.querySelectorAll<HTMLInputElement>("input"));
     expect(labelInput.value).toBe("");
@@ -125,17 +133,51 @@ describe("editor toolbar", () => {
     expect(html).toContain('data-type="ihub-button"');
     expect(html).toContain('href="https://leadboard.ng/demo"');
     expect(html).toContain(">Book a demo</a>");
-    expect(container.querySelector('[aria-label="Add a button"]')).toBeNull();
+    expect(document.querySelector('[aria-label="Add a button"]')).toBeNull();
     expect(container.querySelector(".ihub-te-button-missing")).toBeNull();
+  });
+
+  it("renders the insert panel in a body portal, outside the editor's scroll area", async () => {
+    await render(<IHubTextEditor content="<p>Intro</p>" features={TOOLBAR} />);
+    await act(async () => button("Button")!.click());
+    const dialog = document.querySelector('[aria-label="Add a button"]')!;
+    expect(dialog.closest(".ihub-te-portal")?.parentElement).toBe(document.body);
+    expect(container.contains(dialog)).toBe(false);
+    // A click inside the portal must not count as "outside" and close it.
+    act(() => {
+      dialog.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+    });
+    expect(document.querySelector('[aria-label="Add a button"]')).not.toBeNull();
+    key(dialog.querySelector("input")!, "Escape");
+  });
+
+  it("inserts a merge tag from the toolbar's field menu", async () => {
+    const onChange = vi.fn();
+    await render(<IHubTextEditor content="<p>Hi </p>" onChange={onChange} mergeTags={TAGS} features={TOOLBAR} />);
+    const open = button("Insert merge tag")!;
+    expect(open).not.toBeNull();
+    act(() => open.click());
+    const search = container.querySelector<HTMLInputElement>('[aria-label="Search merge tags"]')!;
+    type(search, "comp");
+    const options = Array.from(container.querySelectorAll(".ihub-te-tag-item")).map((b) => b.textContent);
+    expect(options).toEqual(["Company name{{company_name}}"]);
+    key(search, "Enter");
+    expect(onChange.mock.calls.at(-1)?.[0]).toContain("{{company_name}}");
+    expect(container.querySelector(".ihub-te-toolbar-menu--tags")).toBeNull();
+  });
+
+  it("has no field menu without merge tags", async () => {
+    await render(<IHubTextEditor content="<p>Hi</p>" features={TOOLBAR} />);
+    expect(button("Insert merge tag")).toBeNull();
   });
 
   it("shows the empty-link state when the insert dialog is dismissed", async () => {
     await render(<IHubTextEditor content="<p>Intro</p>" features={TOOLBAR} />);
     await act(async () => button("Button")!.click());
-    const dialog = container.querySelector('[aria-label="Add a button"]')!;
+    const dialog = document.querySelector('[aria-label="Add a button"]')!;
     key(dialog.querySelector("input")!, "Escape");
     await act(async () => undefined);
-    expect(container.querySelector('[aria-label="Add a button"]')).toBeNull();
+    expect(document.querySelector('[aria-label="Add a button"]')).toBeNull();
     expect(container.querySelector(".ihub-te-button-missing")?.textContent).toContain("No link yet");
   });
 });
@@ -180,5 +222,28 @@ describe("button settings panel", () => {
     key(label, "Escape");
     expect(onClose).toHaveBeenCalled();
     expect(onSave).not.toHaveBeenCalled();
+  });
+});
+
+describe("merge tag chips", () => {
+  it("groups chips and inserts through onInsert", async () => {
+    const onInsert = vi.fn();
+    await render(<MergeTagChips tags={TAGS} onInsert={onInsert} />);
+    expect(Array.from(container.querySelectorAll(".ihub-merge-chips-heading")).map((h) => h.textContent)).toEqual(["Contact", "Company"]);
+    const chip = container.querySelector<HTMLButtonElement>('[aria-label="Insert Email"]')!;
+    act(() => chip.click());
+    await act(async () => undefined);
+    expect(onInsert).toHaveBeenCalledWith("{{email}}", TAGS[1]);
+    expect(chip.textContent).toBe("Inserted");
+  });
+
+  it("copies {{tag}} when there is no onInsert", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+    await render(<MergeTagChips tags={TAGS} />);
+    const chip = container.querySelector<HTMLButtonElement>('[aria-label="Copy First name"]')!;
+    await act(async () => chip.click());
+    expect(writeText).toHaveBeenCalledWith("{{first_name}}");
+    expect(chip.textContent).toBe("Copied");
   });
 });

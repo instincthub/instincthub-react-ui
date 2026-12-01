@@ -33,6 +33,7 @@ import { IHubTable, IHubTableCell, IHubTableHeader, IHubTableRow } from "../exte
 import BlockKeymap from "../blocks/BlockKeymap";
 import { commandsForFeatures, filterCommands } from "../constants";
 import type { EditorUploader } from "../upload/uploadFile";
+import { mergeTagCommands, type MergeTag } from "../mergeTags";
 
 interface UseIHubEditorOptions {
   content?: string;
@@ -46,6 +47,7 @@ interface UseIHubEditorOptions {
   onSlashCommandStart?: (props: any) => void;
   onSlashCommandExit?: () => void;
   uploaderRef?: { current: EditorUploader | null };
+  mergeTags?: MergeTag[];
 }
 
 function uploadKinds(features: Required<IHubEditorFeatures>): MediaKind[] {
@@ -81,6 +83,7 @@ export function buildExtensions({
   onSlashCommandStart,
   onSlashCommandExit,
   uploaderRef = { current: null },
+  mergeTags = [],
 }: Omit<UseIHubEditorOptions, "content" | "readOnly" | "onChange" | "onBlur">): AnyExtension[] {
   const features = { ...DEFAULT_FEATURES, ...featuresProp };
 
@@ -122,7 +125,7 @@ export function buildExtensions({
   if (features.focusMode) extensions.push(Focus.configure({ className: "ihub-te-has-focus", mode: "deepest" }));
 
   if (features.slashCommands) {
-    const available = commandsForFeatures(features);
+    const available = [...commandsForFeatures(features), ...mergeTagCommands(mergeTags)];
     extensions.push(
       SlashCommandExtension.configure({
         suggestion: {

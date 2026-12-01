@@ -4,6 +4,7 @@ import { NodeViewWrapper, type NodeViewProps } from "@tiptap/react";
 import { Link2Off, Settings2, Trash2 } from "lucide-react";
 import useDismiss from "./useDismiss";
 import ButtonSettingsPanel, { type ButtonPanelMode } from "./ButtonSettingsPanel";
+import FloatingPanel from "./FloatingPanel";
 import { hasMissingLink } from "./buttonSettings";
 import { safeColor } from "../../extensions/colorUtils";
 import { buttonInlineStyle, safeButtonHref, type ButtonBlockAttrs } from "../../extensions/ButtonBlock";
@@ -33,6 +34,7 @@ export default function ButtonBlockView({ node, updateAttributes, deleteNode, se
   const editable = editor.isEditable;
   const [mode, setMode] = useState<ButtonPanelMode | null>(null);
   const shellRef = useRef<HTMLDivElement>(null);
+  const linkRef = useRef<HTMLAnchorElement>(null);
   const close = useCallback(() => {
     setMode(null);
     editor.commands.focus();
@@ -59,6 +61,7 @@ export default function ButtonBlockView({ node, updateAttributes, deleteNode, se
       data-drag-handle
     >
       <a
+        ref={linkRef}
         href={safeButtonHref(attrs.href)}
         className="ihub-te-button"
         style={styleObject(buttonInlineStyle(bg, color))}
@@ -90,6 +93,7 @@ export default function ButtonBlockView({ node, updateAttributes, deleteNode, se
         </div>
       )}
       {editable && mode && (
+        <FloatingPanel anchorRef={linkRef} align="center">
         <ButtonSettingsPanel
           attrs={{ ...attrs, bgColor: bg, textColor: color, align }}
           mode={mode}
@@ -99,6 +103,7 @@ export default function ButtonBlockView({ node, updateAttributes, deleteNode, se
             close();
           }}
         />
+        </FloatingPanel>
       )}
     </NodeViewWrapper>
   );

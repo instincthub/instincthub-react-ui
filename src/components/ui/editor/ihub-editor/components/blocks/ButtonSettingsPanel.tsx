@@ -39,8 +39,6 @@ export default function ButtonSettingsPanel({ attrs, mode, onSave, onClose }: Bu
   const panelRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     labelRef.current?.focus({ preventScroll: true });
-    // The editor area scrolls; bring the whole panel into view, not just the field.
-    panelRef.current?.scrollIntoView?.({ block: "nearest" });
   }, []);
 
   const urlCheck = validateButtonUrl(draft.href);

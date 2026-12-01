@@ -1,0 +1,105 @@
+/* ============================================
+   DateInputPicker variant="compact"
+   Root: .ihub-cdate. One date field, optional time field, quick picks.
+   ============================================ */
+.ihub-cdate {
+  --ihub-cdate-accent: var(--DarkCyan, #00838f);
+  --ihub-cdate-text: var(--Gunmetal, #1f2937);
+  --ihub-cdate-muted: #5b6472;
+  --ihub-cdate-surface: var(--White, #ffffff);
+  --ihub-cdate-line: rgba(15, 23, 42, 0.14);
+  --ihub-cdate-soft: rgba(0, 131, 143, 0.1);
+  --ihub-cdate-danger: #b91c1c;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  color: var(--ihub-cdate-text);
+  font-family: var(--Nunito, inherit);
+}
+
+html.DarkMode .ihub-cdate,
+.ihub-dark-mode .ihub-cdate {
+  --ihub-cdate-muted: #a3acb9;
+  --ihub-cdate-line: rgba(255, 255, 255, 0.16);
+  --ihub-cdate-soft: rgba(0, 155, 162, 0.2);
+  --ihub-cdate-danger: #f87171;
+  color-scheme: dark;
+}
+
+.ihub-cdate :where(span, p, label, svg) { color: inherit; font-size: inherit; }
+
+.ihub-cdate .ihub-cdate-label { font-size: 0.875rem; font-weight: 600; }
+
+.ihub-cdate-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.ihub-cdate .ihub-cdate-input {
+  flex: 1 1 140px;
+  min-width: 0;
+  height: 42px;
+  margin: 0;
+  padding: 0 10px;
+  border: 1px solid var(--ihub-cdate-line);
+  border-radius: 8px;
+  background: var(--ihub-cdate-surface);
+  color: var(--ihub-cdate-text);
+  font: inherit;
+  font-size: 0.9rem;
+}
+
+.ihub-cdate .ihub-cdate-time { flex: 1 1 110px; }
+
+.ihub-cdate .ihub-cdate-input:focus { outline: none; border-color: var(--ihub-cdate-accent); box-shadow: 0 0 0 3px var(--ihub-cdate-soft); }
+.ihub-cdate .ihub-cdate-input[aria-invalid="true"] { border-color: var(--ihub-cdate-danger); }
+
+.ihub-cdate button { font-family: inherit; margin: 0; }
+
+.ihub-cdate .ihub-cdate-clear {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 1px solid var(--ihub-cdate-line);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ihub-cdate-muted);
+  cursor: pointer;
+}
+
+.ihub-cdate .ihub-cdate-clear:hover { color: var(--ihub-cdate-danger); }
+
+.ihub-cdate-picks { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.ihub-cdate .ihub-cdate-pick {
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--ihub-cdate-line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ihub-cdate-text);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ihub-cdate .ihub-cdate-pick:hover { border-color: var(--ihub-cdate-accent); color: var(--ihub-cdate-accent); }
+.ihub-cdate .ihub-cdate-pick.is-active { border-color: var(--ihub-cdate-accent); background: var(--ihub-cdate-soft); color: var(--ihub-cdate-accent); }
+.ihub-cdate .ihub-cdate-pick:focus-visible,
+.ihub-cdate .ihub-cdate-clear:focus-visible { outline: 2px solid var(--ihub-cdate-accent); outline-offset: 1px; }
+
+.ihub-cdate .ihub-cdate-error { margin: 0; font-size: 0.78rem; font-weight: 600; color: var(--ihub-cdate-danger); }
+.ihub-cdate.is-disabled { opacity: 0.6; }
+
+@media (pointer: coarse) {
+  .ihub-cdate .ihub-cdate-input,
+  .ihub-cdate .ihub-cdate-clear { height: 44px; }
+  .ihub-cdate .ihub-cdate-pick { height: 40px; }
+}

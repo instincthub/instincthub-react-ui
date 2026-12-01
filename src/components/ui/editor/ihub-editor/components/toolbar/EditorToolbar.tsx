@@ -1,9 +1,11 @@
 "use client";
 import React, { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import type { Editor } from "@tiptap/react";
-import { ChevronDown, MoreHorizontal, Type } from "lucide-react";
+import { Braces, ChevronDown, MoreHorizontal, Type } from "lucide-react";
 import type { IHubEditorFeatures } from "../../types";
 import LinkPopover from "../LinkPopover";
+import MergeTagMenu from "./MergeTagMenu";
+import { mergeTagText, type MergeTag } from "../../mergeTags";
 import useDismiss from "../blocks/useDismiss";
 import useElementWidth from "../../hooks/useElementWidth";
 import { TOOLBAR_FIT, computeVisibleCount } from "../../editorText";
@@ -14,9 +16,11 @@ interface EditorToolbarProps {
   features: Required<IHubEditorFeatures>;
   /** Narrow editor: the text style picker shrinks to an icon. */
   compact?: boolean;
+  /** Adds an "Insert field" menu that inserts {{tag}} at the caret. */
+  mergeTags?: MergeTag[];
 }
 
-type Menu = "style" | "more" | "link" | null;
+type Menu = "style" | "more" | "link" | "tags" | null;
 
 /** Room the icon-only style picker and toolbar padding take in compact mode. */
 const COMPACT_FIXED = 72;
@@ -48,7 +52,7 @@ function onToolbarKeyDown(e: React.KeyboardEvent<HTMLDivElement>) {
  * italic, link, lists, quote, image, button, divider, undo and redo. Actions
  * that don't fit the width move into a "More" menu.
  */
-export default function EditorToolbar({ editor, features, compact = false }: EditorToolbarProps) {
+export default function EditorToolbar({ editor, features, compact = false, mergeTags = [] }: EditorToolbarProps) {
   useEditorTick(editor);
   const rootRef = useRef<HTMLDivElement>(null);
   const width = useElementWidth(rootRef);
@@ -56,12 +60,14 @@ export default function EditorToolbar({ editor, features, compact = false }: Edi
   const closeMenu = useCallback(() => setMenu(null), []);
   useDismiss(rootRef, menu !== null, closeMenu);
 
+  const hasTags = mergeTags.length > 0;
   // Touch screens get 44px targets (see ihub-text-editor-chrome.css), so fewer fit.
   const fit = useMemo(() => {
     const coarse = typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches;
     const base = coarse ? { ...TOOLBAR_FIT, item: 46, more: 48 } : TOOLBAR_FIT;
-    return compact ? { ...base, fixed: COMPACT_FIXED } : base;
-  }, [compact]);
+    const fixed = (compact ? COMPACT_FIXED : base.fixed) + (hasTags ? base.item : 0);
+    return { ...base, fixed };
+  }, [compact, hasTags]);
   const actions = actionsForFeatures(features);
   const visible = computeVisibleCount(width, actions.length, fit);
   const inline = actions.slice(0, visible);
@@ -122,6 +128,20 @@ export default function EditorToolbar({ editor, features, compact = false }: Edi
           {compact ? <Type size={18} aria-hidden="true" /> : <span>{currentTextStyle(editor)}</span>}
           <ChevronDown size={16} aria-hidden="true" />
         </button>
+        {hasTags && (
+          <button
+            type="button"
+            className={`ihub-te-toolbar-btn${menu === "tags" ? " is-active" : ""}`}
+            title="Insert a merge tag, e.g. {{first_name}}"
+            aria-label="Insert merge tag"
+            aria-haspopup="dialog"
+            aria-expanded={menu === "tags"}
+            onMouseDown={keep}
+            onClick={() => setMenu(menu === "tags" ? null : "tags")}
+          >
+            <Braces size={18} />
+          </button>
+        )}
         {inline.map((a) => renderAction(a, false))}
         {overflow.length > 0 && (
           <button
@@ -164,6 +184,20 @@ export default function EditorToolbar({ editor, features, compact = false }: Edi
         <div className="ihub-te-toolbar-menu ihub-te-toolbar-menu--more" role="menu">
           {overflow.map((a) => renderAction(a, true))}
         </div>
+      )}
+
+      {menu === "tags" && (
+        <MergeTagMenu
+          tags={mergeTags}
+          onClose={() => {
+            setMenu(null);
+            editor.commands.focus();
+          }}
+          onPick={(t) => {
+            editor.chain().focus().insertContent(mergeTagText(t.tag)).run();
+            setMenu(null);
+          }}
+        />
       )}
 
       {menu === "link" && (

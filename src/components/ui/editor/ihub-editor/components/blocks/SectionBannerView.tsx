@@ -3,6 +3,7 @@ import React, { useCallback, useRef, useState } from "react";
 import { NodeViewContent, NodeViewWrapper, type NodeViewProps } from "@tiptap/react";
 import { AlignCenter, AlignLeft, AlignRight, Palette, Trash2, X } from "lucide-react";
 import useDismiss from "./useDismiss";
+import FloatingPanel from "./FloatingPanel";
 import ColorPalette, { BACKGROUND_COLORS, TEXT_COLORS } from "../ColorPalette";
 import { BANNER_PADDING, type BannerPadding } from "../../extensions/SectionBanner";
 import { safeColor } from "../../extensions/colorUtils";
@@ -32,11 +33,18 @@ export default function SectionBannerView({ node, updateAttributes, deleteNode, 
             <Trash2 size={14} />
           </button>
           {open && (
+            <FloatingPanel anchorRef={controlsRef} align="end">
             <div
               className="ihub-te-block-popover ihub-te-settings"
               role="dialog"
               aria-label="Banner settings"
               onMouseDown={(e) => e.stopPropagation()}
+              onKeyDown={(e) => {
+                if (e.key === "Escape") {
+                  e.preventDefault();
+                  setOpen(false);
+                }
+              }}
             >
               <div className="ihub-te-settings-head">
                 <span className="ihub-te-settings-title">Banner</span>
@@ -69,6 +77,7 @@ export default function SectionBannerView({ node, updateAttributes, deleteNode, 
                 </div>
               </div>
             </div>
+            </FloatingPanel>
           )}
         </div>
       )}

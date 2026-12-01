@@ -39,6 +39,7 @@ export default function IHubTextEditor({
   lastUpdated,
   readOnly = false,
   extensions: additionalExtensions = [],
+  mergeTags,
 }: IHubTextEditorProps) {
   const features = useMemo(() => ({ ...DEFAULT_FEATURES, ...featuresProp }), [featuresProp]);
   const [htmlContent, setHtmlContent] = useState(content);
@@ -73,6 +74,7 @@ export default function IHubTextEditor({
     onSlashCommandStart: slashCommands.onStart,
     onSlashCommandExit: slashCommands.onExit,
     uploaderRef,
+    mergeTags,
   });
 
   useMediaEmbed({ editor, enabled: features.mediaEmbeds && !readOnly });
@@ -102,7 +104,7 @@ export default function IHubTextEditor({
         </label>
       )}
 
-      {showToolbar && <EditorToolbar editor={editor} features={features} compact={compact} />}
+      {showToolbar && <EditorToolbar editor={editor} features={features} compact={compact} mergeTags={mergeTags} />}
 
       <div
         ref={areaRef}

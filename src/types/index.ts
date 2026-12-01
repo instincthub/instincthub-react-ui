@@ -679,6 +679,16 @@ export interface DateInputPickerPropsType {
   showQuickActions?: boolean;
   /** ARIA label for accessibility */
   ariaLabel?: string;
+  /**
+   * "segmented" (default): year / month / day boxes and a calendar.
+   * "compact": one native date field (plus a time field with `includeTime`)
+   * and quick picks; fits a 320px panel.
+   */
+  variant?: "segmented" | "compact";
+  /** Time used when a date is picked before a time (compact variant). Default "09:00". */
+  defaultTime?: string;
+  /** Show quick picks such as Tomorrow 09:00 (compact variant). Default true. */
+  showQuickPicks?: boolean;
 }
 
 export interface DateInputPickerTimePropsType
