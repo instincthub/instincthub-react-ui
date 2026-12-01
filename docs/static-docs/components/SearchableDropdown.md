@@ -111,7 +111,7 @@ function MyComponent() {
 | `searchUrl` | `string` | - | **Required.** API endpoint URL. Search query appended as `?search=` |
 | `token` | `string \| null` | - | **Required.** Authentication token for API requests |
 | `name` | `string` | - | **Required.** Form field name for the hidden input |
-| `label` | `string` | `"Select"` | Display label above the dropdown |
+| `label` | `string` | - | Display label above the dropdown. No label is shown unless you pass one (before 0.7.0 it defaulted to "Select") |
 | `placeholder` | `string` | `"Search..."` | Placeholder text for search input and trigger |
 | `required` | `boolean` | `false` | Whether the field is required |
 | `labelKey` | `string` | `"label"` | Key to use as the display label from API response |
@@ -122,6 +122,7 @@ function MyComponent() {
 | `selectedLabel` | `string` | `""` | Pre-selected label for display |
 | `debounceMs` | `number` | `400` | Debounce delay in milliseconds |
 | `error` | `string` | - | Error message to display |
+| `disabled` | `boolean` | `false` | Block opening and clearing; dims the trigger and sets `aria-disabled` |
 
 ## API Response Format
 

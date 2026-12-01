@@ -1,8 +1,22 @@
 "use client";
 
 import React, { useState } from "react";
-import { IHubTextEditor, SubmitButton } from "../../../../index";
-import type { FileUploadHandler } from "../../../../index";
+import { DateInputPicker, IHubTextEditor, MergeTagChips, SearchObjectsFromDB, SubmitButton } from "../../../../index";
+import type { FileUploadHandler, MergeTag } from "../../../../index";
+
+const MERGE_TAGS: MergeTag[] = [
+  { tag: "first_name", label: "First name", description: "Recipient's first name", category: "Contact" },
+  { tag: "last_name", label: "Last name", category: "Contact" },
+  { tag: "email", label: "Email", category: "Contact" },
+  { tag: "company_name", label: "Company name", description: "Your company name", category: "Company" },
+];
+
+const GROUPS = [
+  { id: 1, title: "Newsletter subscribers" },
+  { id: 2, title: "Webinar attendees, November cohort with a very long name" },
+  { id: 3, title: "Customers" },
+  { id: 4, title: "Trial users" },
+];
 import { BLOCKS_SAMPLE, EMAIL_TEMPLATE_SAMPLE } from "./ihubTextEditorSamples";
 
 /**
@@ -26,6 +40,12 @@ const IHubTextEditorExample: React.FC = () => {
   const [blocksHtml, setBlocksHtml] = useState(BLOCKS_SAMPLE);
   const [emailHtml, setEmailHtml] = useState(EMAIL_TEMPLATE_SAMPLE);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [sendAt, setSendAt] = useState("");
+  const [groups, setGroups] = useState<typeof GROUPS>([GROUPS[0]]);
+  const [subject, setSubject] = useState("Hi {{first_name}}, here is what's new");
+  const [campaignHtml, setCampaignHtml] = useState(
+    "<h2>December product update</h2><p>Hi {{first_name}}, here is what shipped this month.</p><ul><li><p>A cleaner composer with a toolbar</p></li><li><p>Buttons that ask for their link up front</p></li></ul><p></p>"
+  );
 
   const mockImageUpload = async (file: File): Promise<string> => {
     await new Promise((resolve) => setTimeout(resolve, 1500));
@@ -53,6 +73,65 @@ const IHubTextEditorExample: React.FC = () => {
       </div>
 
       <div className="ihub-examples-grid">
+        {/* Toolbar (campaign composer setup) */}
+        <div className="ihub-example-card" id="toolbar-demo">
+          <h3>Toolbar (email campaign composer)</h3>
+          <p>
+            <code>features.toolbar</code> adds a slim sticky toolbar that collapses into a
+            &quot;More&quot; menu when narrow. The Button action asks for the label and link
+            before anything ships.
+          </p>
+          <IHubTextEditor
+            name="toolbar-demo"
+            content={campaignHtml}
+            onChange={setCampaignHtml}
+            onFileUpload={mockFileUpload}
+            charLimit={10000}
+            minHeight="260px"
+            mergeTags={MERGE_TAGS}
+            features={{
+              toolbar: true,
+              bubbleMenu: true,
+              slashCommands: true,
+              floatingAddButton: true,
+              dragHandle: true,
+              imageUpload: true,
+              tables: true,
+              banners: true,
+              buttons: true,
+              preserveStyles: true,
+              typography: true,
+            }}
+          />
+        </div>
+
+        {/* Side panel widgets at 320px */}
+        <div className="ihub-example-card" id="side-panel-demo">
+          <h3>Campaign side panel (320px)</h3>
+          <p>
+            <code>DateInputPicker variant=&quot;compact&quot;</code>, the reworked{" "}
+            <code>SearchObjectsFromDB</code> and <code>MergeTagChips</code> in a narrow panel.
+          </p>
+          <div style={{ width: 320, maxWidth: "100%", display: "flex", flexDirection: "column", gap: 20, padding: 16, border: "1px solid rgba(127,127,127,0.25)", borderRadius: 12 }}>
+            <label style={{ display: "flex", flexDirection: "column", gap: 6, fontWeight: 600, fontSize: 14 }}>
+              Subject
+              <input value={subject} onChange={(e) => setSubject(e.target.value)} style={{ height: 40, padding: "0 10px", borderRadius: 8 }} />
+            </label>
+            <MergeTagChips tags={MERGE_TAGS} onInsert={(text) => setSubject((s) => `${s}${text}`)} />
+            <DateInputPicker variant="compact" label="Send at" includeTime value={sendAt} onChange={setSendAt} />
+            <SearchObjectsFromDB
+              label="Audience"
+              token=""
+              handle="demo"
+              options={GROUPS}
+              selected={groups}
+              onChange={setGroups}
+              limitSelect={3}
+              placeholder="Search groups"
+            />
+          </div>
+        </div>
+
         {/* Blocks showcase */}
         <div className="ihub-example-card">
           <h3>Blocks, tables and uploads</h3>
@@ -185,7 +264,7 @@ const IHubTextEditorExample: React.FC = () => {
         <div className="ihub-example-card">
           <h3>Minimal Configuration</h3>
           <p>
-            Editor with only bubble menu and character count — no slash commands
+            Editor with only bubble menu and character count, no slash commands
             or floating button.
           </p>
 

@@ -201,3 +201,40 @@ footer::before {
     display: none;
   }
 }
+
+/* Phones: the nav used to stay one 490px row and widen the whole page to
+   ~900px, so mobile checks of the docs were misleading. Let it scroll
+   sideways inside the header instead, and keep long code samples in their
+   own scroll box. */
+@media (max-width: 640px) {
+  /* Zero basis: a fixed header's preferred width would otherwise stretch the
+     mobile layout viewport. The nav takes the space left and scrolls. */
+  header nav {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    justify-content: flex-end;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  header nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .navlinks {
+    gap: 14px;
+    flex-wrap: nowrap;
+  }
+
+  pre,
+  .ihub-example-card pre {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  .ihub-example-card code {
+    overflow-wrap: anywhere;
+  }
+}

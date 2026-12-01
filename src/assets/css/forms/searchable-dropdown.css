@@ -34,6 +34,13 @@
   border-color: var(--DarkCyan, #00838f);
 }
 
+.searchable-dropdown__trigger--disabled,
+.searchable-dropdown__trigger--disabled:hover {
+  cursor: not-allowed;
+  opacity: 0.6;
+  border-color: var(--borderDefault, #e2e8f0);
+}
+
 .searchable-dropdown__trigger--open {
   border-color: var(--DarkCyan, #00838f);
   box-shadow: 0 0 0 2px rgba(0, 131, 143, 0.1);

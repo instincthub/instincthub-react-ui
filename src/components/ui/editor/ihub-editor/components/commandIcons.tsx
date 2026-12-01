@@ -23,6 +23,7 @@ import {
   Lightbulb,
   MousePointerClick,
   ChevronRightSquare,
+  Braces,
 } from "lucide-react";
 
 /** Icon for each SlashCommandItem.icon key. */
@@ -50,4 +51,5 @@ export const COMMAND_ICONS: Record<string, React.ReactNode> = {
   file: <Paperclip size={18} />,
   embed: <MonitorPlay size={18} />,
   youtube: <Youtube size={18} />,
+  "merge-tag": <Braces size={18} />,
 };

@@ -1,3 +1,141 @@
+## 2026-12-01 - Merge tags were inserted as HTML: FIXED (unreleased, before any release)
+
+### Report
+Automated security review of commit 6e26062 (new `mergeTags` feature).
+
+### Finding
+The slash command and the toolbar "Insert field" menu called
+`insertContent("{{" + tag + "}}")`. tiptap parses a string as HTML, so a tag
+name such as `<img src=x onerror=...>` (tag lists can come from an API) would
+become markup in the document, and then in emails and blog posts.
+
+### Fix
+`insertMergeTag()` in `ihub-editor/mergeTags.ts` inserts a text node
+(`{ type: "text", text }`); both paths use it. `validMergeTags()` drops tags
+whose name isn't `/^[A-Za-z0-9_.]{1,64}$/` or that have no label; the slash
+commands, toolbar menu and `MergeTagChips` all go through it. Tests:
+`ihub-editor/__tests__/chrome.test.ts` ("merge tag safety"; the raw-string
+insert in the same test shows the old path creates an `<img>`).
+
+### Follow-ups
+- None. The feature had not shipped in a release.
+
+## 2026-12-01 - DateInputPicker hour/minute boxes ignored typing; SearchObjectsFromDB re-added removed items: FIXED (unreleased)
+
+### Report
+Leadboard campaign side panel: typing an hour into DateInputPicker (`includeTime`)
+did nothing, so the team replaced it with native inputs. The audience picker
+(SearchObjectsFromDB) was rebuilt in Leadboard too.
+
+### Finding
+- `DateInputPicker`: the hour box holds "00" and had `maxLength={2}`, so the
+  browser blocked any further digit; the handler also kept the first two
+  characters (`"001".slice(0, 2)` is "00") and rejected an emptied box
+  (`parseInt("")` is NaN). Minutes had the same code.
+- `SearchObjectsFromDB`: the remove icon sat inside the result row, so its
+  click also ran the row's select handler; with `limitSelect={1}` that put the
+  item straight back. It also `console.log`ged on every render (like the
+  redux-logger bug) and put the search text into the URL unencoded.
+
+### Fix
+- `nextTwoDigit()` in `forms/dateInputUtils.ts` keeps the last two digits;
+  no `maxLength`, select on focus, `inputMode="numeric"`. New
+  `variant="compact"` (`forms/CompactDateInput.tsx`).
+- SearchObjectsFromDB rebuilt on pure helpers (`forms/searchObjectsUtils.ts`):
+  rows toggle, chips remove, `onChange` gets a plain array, query encoded,
+  debug logging removed.
+Tests: `src/components/forms/__tests__/followUps202612.test.tsx`.
+
+### Follow-ups
+- Make `variant="compact"` the default in a later minor.
+- The docs site still lays out at 473px on a 375px phone (audit X4).
+
+## 2026-12-01 - Editor table toolbar widened the page on phones: FIXED (unreleased)
+
+### Report
+Found while checking the examples site at 375px: the page scrolled sideways.
+
+### Finding
+`.ihub-te-table-toolbar` is one `fit-content` row (~375px). Inside a phone-width
+editor it overflowed and the browser widened the layout viewport to fit it.
+
+### Fix
+The toolbar wraps inside the editor (`ihub-text-editor-chrome.css`).
+
+### Follow-ups
+- None.
+
+## 2026-12-01 - DateTimePicker re-rendered forever with any value: FIXED (unreleased)
+
+### Report
+Leadboard: a page with a `DateTimePicker` holding a value froze, and
+`router.push` from that page did nothing.
+
+### Finding
+`src/components/forms/DateTimePicker.tsx`: the effect that syncs the `value`
+prop called `setSelectedDate(parseInitialValue(value))`, which is a new `Date`
+object every run. `formatDisplayValue` is a `useCallback` keyed on
+`selectedDate` and is a dependency of that same effect, so each run created a
+new callback and ran the effect again. Any non-empty `value` looped.
+
+### Fix
+Keep the previous `Date` when the timestamp is unchanged
+(`setSelectedDate(prev => same time ? prev : parsed)`). Test:
+`src/components/forms/__tests__/quickFixes202612.test.tsx` (on the old code the
+test never finishes: the render loop hangs the runner).
+
+### Follow-ups
+- The same file is CRLF; edit it with tools that keep line endings.
+
+## 2026-12-01 - SearchableDropdown default label, no disabled; ToggleButton label side and dark track: FIXED (unreleased)
+
+### Report
+UI audit (docs/ui-audit-2026-12.md, F2 and F3), seen in Leadboard side panels.
+
+### Finding
+- `SearchableDropdown` defaulted `label` to "Select", so every instance without
+  a label still showed one; there was no way to disable it.
+- `ToggleButton` renders the label first and adds `ihub-toggle-reverse` for
+  `labelPosition="left"`, so the prop is inverted. Leadboard has about 20 call
+  sites tuned to the inverted behaviour, so flipping it would move them all.
+- `toggle.css` coloured the OFF track from `prefers-color-scheme: dark`, so a
+  light app on a dark OS drew a white track on a white page.
+
+### Fix
+- `SearchableDropdown`: no default label; `disabled` prop (no open, no clear,
+  `aria-disabled`, dimmed trigger).
+- `ToggleButton`: new `labelSide` that means what it says and wins over
+  `labelPosition`; `labelPosition` unchanged and documented as legacy.
+- OFF track dark style now keys off `html.DarkMode` / `.ihub-dark-mode`.
+Tests: `src/components/forms/__tests__/quickFixes202612.test.tsx`.
+
+### Follow-ups
+- `time-picker.css` still uses `prefers-color-scheme` (audit X2).
+
+## 2026-12-01 - Editor: stray "/" placeholder, 52px gutter on phones: FIXED (unreleased)
+
+### Report
+Leadboard campaign composer at 375px: text began about 130px in; an empty
+trailing line showed "Type '/' for commands" even when the editor wasn't focused.
+
+### Finding
+- The gutter padding was fixed at 52px (48px under 768px) whatever the width.
+- The placeholder function returned the "/" hint for any current empty node,
+  with or without focus or slash commands, and the CSS pushed it 47px right.
+
+### Fix
+- `IHubTextEditor` measures its width (`hooks/useElementWidth.ts`); under 640px
+  it adds `ihub-te-wrapper--compact` (1rem padding, no block handle, "+" at the
+  line end). The floating "+" changes placement through tippy's `onShow`, not a
+  React `key`: remounting a tippy-managed element threw `removeChild` and
+  crashed the page.
+- `placeholderFor()` in `hooks/useIHubEditor.ts`; CSS hides the hint on a
+  blurred editor. Tests: `ihub-editor/__tests__/chrome.test.ts`.
+
+### Follow-ups
+- Settings panels can still be clipped by a short editor's scroll area; they
+  scroll into view on open. A portal popover would fix it fully (audit E9, X5).
+
 ## 2026-11-25 - openConfirmDelete put the item name into HTML unescaped: FIXED (0.6.3)
 
 ### Report

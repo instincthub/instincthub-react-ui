@@ -1,5 +1,6 @@
 import { Extension } from "@tiptap/react";
 import type { AnyExtension } from "@tiptap/core";
+import type { MergeTag } from "./mergeTags";
 
 /** Kinds of uploadable / embeddable media blocks. */
 export type MediaKind = "image" | "video" | "audio" | "pdf" | "file" | "embed";
@@ -85,9 +86,21 @@ export interface IHubTextEditorProps {
   lastUpdated?: string;
   readOnly?: boolean;
   extensions?: Array<Extension | AnyExtension>;
+  /**
+   * Personalisation fields such as {{first_name}}. They appear in the slash
+   * menu under "Merge tags" and, with `features.toolbar`, in an "Insert field"
+   * menu. Read when the editor mounts.
+   */
+  mergeTags?: MergeTag[];
 }
 
 export interface IHubEditorFeatures {
+  /**
+   * Slim sticky toolbar above the content: text style, bold, italic, link,
+   * lists, quote, image, button, divider, undo, redo. Collapses into a "More"
+   * menu when narrow. Off by default.
+   */
+  toolbar?: boolean;
   bubbleMenu?: boolean;
   slashCommands?: boolean;
   floatingAddButton?: boolean;
@@ -110,6 +123,7 @@ export interface IHubEditorFeatures {
   buttons?: boolean;
   /** Keep inline styles and email-table attributes from pasted / loaded HTML. */
   preserveStyles?: boolean;
+  /** Quiet word count under the editor; shows characters left near `charLimit`. */
   characterCount?: boolean;
   typography?: boolean;
 }
@@ -122,6 +136,8 @@ export interface SlashCommandItem {
   keywords?: string[];
   /** Feature flag that must be on for the command to show. */
   feature?: keyof IHubEditorFeatures;
+  /** Heading the command is listed under in the slash menu. */
+  group?: string;
   command: (props: { editor: any; range?: any }) => void;
 }
 
@@ -131,6 +147,7 @@ export interface LinkPopoverState {
 }
 
 export const DEFAULT_FEATURES: Required<IHubEditorFeatures> = {
+  toolbar: false,
   bubbleMenu: true,
   slashCommands: true,
   floatingAddButton: true,

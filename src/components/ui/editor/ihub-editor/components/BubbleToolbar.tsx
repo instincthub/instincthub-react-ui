@@ -45,10 +45,21 @@ function Btn({ title, active = false, onClick, children }: BtnProps) {
       className={`ihub-te-bubble-btn${active ? " is-active" : ""}`}
       title={title}
       aria-label={title}
+      aria-pressed={active}
     >
       {children}
     </button>
   );
+}
+
+/** Arrow keys move between the bubble buttons once one has focus. */
+function moveFocus(e: React.KeyboardEvent<HTMLDivElement>) {
+  if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+  const buttons = Array.from(e.currentTarget.querySelectorAll<HTMLButtonElement>(":scope > .ihub-te-bubble-btn"));
+  const at = buttons.indexOf(document.activeElement as HTMLButtonElement);
+  if (at < 0) return;
+  e.preventDefault();
+  buttons[(at + (e.key === "ArrowRight" ? 1 : -1) + buttons.length) % buttons.length]?.focus();
 }
 
 export default function BubbleToolbar({ editor }: BubbleToolbarProps) {
@@ -73,7 +84,7 @@ export default function BubbleToolbar({ editor }: BubbleToolbarProps) {
       {panel === "link" ? (
         <LinkPopover editor={editor} onClose={() => setPanel(null)} />
       ) : (
-        <div className="ihub-te-bubble-toolbar">
+        <div className="ihub-te-bubble-toolbar" role="toolbar" aria-label="Text formatting" onKeyDown={moveFocus}>
           <Btn title="Bold (⌘B)" active={editor.isActive("bold")} onClick={() => editor.chain().focus().toggleBold().run()}><Bold {...icon} /></Btn>
           <Btn title="Italic (⌘I)" active={editor.isActive("italic")} onClick={() => editor.chain().focus().toggleItalic().run()}><Italic {...icon} /></Btn>
           <Btn title="Underline (⌘U)" active={editor.isActive("underline")} onClick={() => editor.chain().focus().toggleUnderline().run()}><Underline {...icon} /></Btn>

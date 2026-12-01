@@ -230,3 +230,191 @@
     padding: 10px 12px;
   }
 }
+/* ============================================
+   SearchObjectsFromDB (2026-12): chips, count, tick list
+   Root: .ihub-sodb. Fits a 320px side panel.
+   ============================================ */
+.ihub-sodb {
+  --ihub-sodb-accent: var(--DarkCyan, #00838f);
+  --ihub-sodb-text: var(--Gunmetal, #1f2937);
+  --ihub-sodb-muted: #5b6472;
+  --ihub-sodb-surface: var(--White, #ffffff);
+  --ihub-sodb-line: rgba(15, 23, 42, 0.14);
+  --ihub-sodb-hover: rgba(15, 23, 42, 0.05);
+  --ihub-sodb-soft: rgba(0, 131, 143, 0.1);
+  --ihub-sodb-danger: #b91c1c;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  max-width: 600px;
+  color: var(--ihub-sodb-text);
+  font-family: var(--Nunito, inherit);
+}
+
+html.DarkMode .ihub-sodb,
+.ihub-dark-mode .ihub-sodb {
+  --ihub-sodb-muted: #a3acb9;
+  --ihub-sodb-line: rgba(255, 255, 255, 0.16);
+  --ihub-sodb-hover: rgba(255, 255, 255, 0.06);
+  --ihub-sodb-soft: rgba(0, 155, 162, 0.2);
+  --ihub-sodb-danger: #f87171;
+}
+
+/* Opt out of the library's bare tag rules (span/li/p colour and size). */
+.ihub-sodb :where(span, li, p, label, svg) { color: inherit; font-size: inherit; }
+
+.ihub-sodb-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.ihub-sodb .ihub-sodb-label { font-size: 0.875rem; font-weight: 600; }
+.ihub-sodb .ihub-sodb-count { font-size: 0.75rem; font-weight: 600; color: var(--ihub-sodb-accent); white-space: nowrap; }
+
+.ihub-sodb-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ihub-sodb .ihub-sodb-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  max-width: 100%;
+  min-width: 0;
+  height: 30px;
+  padding: 0 4px 0 10px;
+  border-radius: 999px;
+  background: var(--ihub-sodb-soft);
+  color: var(--ihub-sodb-text);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.ihub-sodb-chip-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.ihub-sodb button { font-family: inherit; margin: 0; }
+
+.ihub-sodb .ihub-sodb-chip-remove,
+.ihub-sodb .ihub-sodb-icon-btn {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ihub-sodb-muted);
+  cursor: pointer;
+}
+
+.ihub-sodb .ihub-sodb-chip-remove:hover,
+.ihub-sodb .ihub-sodb-icon-btn:hover { background: var(--ihub-sodb-hover); color: var(--ihub-sodb-danger); }
+
+.ihub-sodb-search {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  height: 42px;
+  padding: 0 4px 0 10px;
+  border: 1px solid var(--ihub-sodb-line);
+  border-radius: 8px;
+  background: var(--ihub-sodb-surface);
+}
+
+.ihub-sodb-search:focus-within { border-color: var(--ihub-sodb-accent); box-shadow: 0 0 0 3px var(--ihub-sodb-soft); }
+.ihub-sodb-search-icon { flex-shrink: 0; color: var(--ihub-sodb-muted) !important; }
+
+.ihub-sodb .ihub-sodb-search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 4px;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--ihub-sodb-text);
+  font: inherit;
+  font-size: 0.875rem;
+}
+
+.ihub-sodb .ihub-sodb-search-btn {
+  flex-shrink: 0;
+  height: 32px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 6px;
+  background: var(--ihub-sodb-accent);
+  color: #ffffff;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  opacity: 1;
+  cursor: pointer;
+}
+
+.ihub-sodb .ihub-sodb-search-btn:disabled { opacity: 0.6; border: none; background: var(--ihub-sodb-accent); color: #ffffff; cursor: default; }
+
+.ihub-sodb-results {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 280px;
+  margin: 0;
+  padding: 4px;
+  overflow-y: auto;
+  list-style: none;
+  border: 1px solid var(--ihub-sodb-line);
+  border-radius: 8px;
+}
+
+.ihub-sodb .ihub-sodb-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ihub-sodb-text);
+  font-size: 0.875rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ihub-sodb .ihub-sodb-row:hover:not(:disabled) { background: var(--ihub-sodb-hover); }
+.ihub-sodb .ihub-sodb-row.is-selected { font-weight: 600; }
+.ihub-sodb .ihub-sodb-row:disabled { opacity: 0.45; border: none; background: transparent; color: var(--ihub-sodb-text); cursor: not-allowed; }
+.ihub-sodb .ihub-sodb-row:focus-visible,
+.ihub-sodb button:focus-visible { outline: 2px solid var(--ihub-sodb-accent); outline-offset: 1px; }
+
+.ihub-sodb-tick {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid var(--ihub-sodb-line);
+  border-radius: 5px;
+}
+
+.ihub-sodb-row.is-selected .ihub-sodb-tick { border-color: var(--ihub-sodb-accent); background: var(--ihub-sodb-accent); color: #ffffff; }
+.ihub-sodb-row.is-selected .ihub-sodb-tick svg { color: #ffffff; }
+.ihub-sodb-row-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.ihub-sodb .ihub-sodb-hint,
+.ihub-sodb .ihub-sodb-empty { margin: 0; font-size: 0.75rem; color: var(--ihub-sodb-muted); }
+.ihub-sodb .ihub-sodb-empty { padding: 12px; text-align: center; }
+.ihub-sodb .ihub-sodb-error { margin: 0; font-size: 0.78rem; font-weight: 600; color: var(--ihub-sodb-danger); }
+.ihub-sodb.is-disabled { opacity: 0.7; }
+
+@media (pointer: coarse) {
+  .ihub-sodb .ihub-sodb-row { min-height: 44px; }
+  .ihub-sodb .ihub-sodb-chip-remove { width: 32px; height: 32px; }
+}

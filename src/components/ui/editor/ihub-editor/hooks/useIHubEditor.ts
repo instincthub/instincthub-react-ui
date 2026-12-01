@@ -33,6 +33,7 @@ import { IHubTable, IHubTableCell, IHubTableHeader, IHubTableRow } from "../exte
 import BlockKeymap from "../blocks/BlockKeymap";
 import { commandsForFeatures, filterCommands } from "../constants";
 import type { EditorUploader } from "../upload/uploadFile";
+import { mergeTagCommands, type MergeTag } from "../mergeTags";
 
 interface UseIHubEditorOptions {
   content?: string;
@@ -46,6 +47,7 @@ interface UseIHubEditorOptions {
   onSlashCommandStart?: (props: any) => void;
   onSlashCommandExit?: () => void;
   uploaderRef?: { current: EditorUploader | null };
+  mergeTags?: MergeTag[];
 }
 
 function uploadKinds(features: Required<IHubEditorFeatures>): MediaKind[] {
@@ -53,6 +55,23 @@ function uploadKinds(features: Required<IHubEditorFeatures>): MediaKind[] {
   if (features.imageUpload) kinds.push("image");
   if (features.fileUploads) kinds.push("video", "audio", "pdf", "file");
   return kinds;
+}
+
+/**
+ * Placeholder text for an empty node. The "/" hint only shows when slash
+ * commands are on and the editor has focus, so a blurred editor never shows a
+ * stray hint on its trailing empty line.
+ */
+export function placeholderFor(
+  node: { type: { name: string }; attrs: Record<string, unknown> },
+  editor: { isEmpty: boolean; isFocused: boolean },
+  placeholder: string,
+  slashCommands: boolean
+): string {
+  if (node.type.name === "heading") return `Heading ${node.attrs.level}`;
+  if (node.type.name === "toggleSummary") return "Toggle title";
+  if (editor.isEmpty) return placeholder;
+  return slashCommands && editor.isFocused ? "Type '/' for commands" : "";
 }
 
 /** Build the extension list for the enabled features. Exported for headless tests. */
@@ -64,6 +83,7 @@ export function buildExtensions({
   onSlashCommandStart,
   onSlashCommandExit,
   uploaderRef = { current: null },
+  mergeTags = [],
 }: Omit<UseIHubEditorOptions, "content" | "readOnly" | "onChange" | "onBlur">): AnyExtension[] {
   const features = { ...DEFAULT_FEATURES, ...featuresProp };
 
@@ -80,11 +100,7 @@ export function buildExtensions({
     Image.configure({ HTMLAttributes: { class: "ihub-te-inline-image" } }),
     MediaBlock.configure({ uploaderRef, uploadKinds: uploadKinds(features) }),
     Placeholder.configure({
-      placeholder: ({ node, editor }) => {
-        if (node.type.name === "heading") return `Heading ${node.attrs.level}`;
-        if (node.type.name === "toggleSummary") return "Toggle title";
-        return editor.isEmpty ? placeholder : "Type '/' for commands";
-      },
+      placeholder: ({ node, editor }) => placeholderFor(node, editor, placeholder, features.slashCommands),
       showOnlyCurrent: true,
       includeChildren: true,
       emptyEditorClass: "ihub-te-empty",
@@ -109,7 +125,7 @@ export function buildExtensions({
   if (features.focusMode) extensions.push(Focus.configure({ className: "ihub-te-has-focus", mode: "deepest" }));
 
   if (features.slashCommands) {
-    const available = commandsForFeatures(features);
+    const available = [...commandsForFeatures(features), ...mergeTagCommands(mergeTags)];
     extensions.push(
       SlashCommandExtension.configure({
         suggestion: {

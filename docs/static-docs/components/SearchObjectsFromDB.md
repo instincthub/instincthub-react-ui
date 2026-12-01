@@ -563,3 +563,18 @@ interface SearchObjectsFromDBProps<T extends SearchObjectItemType = SearchObject
 - [ActionDropdown](./ActionDropdown.md) - Dropdown component with action callbacks
 - [FilterObjects](./FilterObjects.md) - Object filtering utility component
 
+## Changes in 0.7.0
+
+Selected items show as chips with a count ("2 of 3 selected"), results are a tick list (click a ticked row to untick it), long names truncate, and there is a "Limit reached" hint.
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `onChange` | `(next: T[]) => void` | - | Called with the next selection (a new plain array) |
+| `setSelected` | `Dispatch<SetStateAction<T[]>> \| (next: T[]) => void` | - | Now optional; always called with a plain array, never an updater |
+| `disabled` | `boolean` | `false` | Disable searching and changes |
+
+```tsx
+<SearchObjectsFromDB label="Audience" token={token} handle={handle} options={groups} selected={picked} onChange={setPicked} limitSelect={3} />
+```
+
+The markup now uses `ihub-sodb-*` classes; the chip list keeps `ihub-selected-options`. If your app styled the old rows (`.ihub-search-result-item`), check it.

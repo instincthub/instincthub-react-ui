@@ -410,3 +410,18 @@ export default DateInputPickerExamples;
 - [InputText](./InputText.md) - Text input component
 - [TextField](./TextField.md) - Enhanced text field with validation
 
+## Compact variant (0.7.0)
+
+`variant="compact"` renders one native date field (plus a native time field with `includeTime`), quick picks and a clear button. It fits a 320px side panel and emits the same strings as the default picker (`YYYY-MM-DD`, or `YYYY-MM-DDTHH:MM:00`).
+
+```tsx
+<DateInputPicker variant="compact" label="Send at" includeTime value={sendAt} onChange={setSendAt} />
+```
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `variant` | `"segmented" \| "compact"` | `"segmented"` | Layout |
+| `defaultTime` | `string` | `"09:00"` | Time used when a date is picked before a time (compact) |
+| `showQuickPicks` | `boolean` | `true` | Show In 1 hour / Tomorrow 09:00 / Next Monday 09:00 (date-only: Today / Tomorrow / Next Monday), filtered by `minDate`, `maxDate` and `disabledDates` |
+
+The default (segmented) picker's hour and minute boxes now accept typing; before 0.7.0 every key was ignored.

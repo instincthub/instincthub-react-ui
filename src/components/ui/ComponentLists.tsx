@@ -364,21 +364,21 @@ const ComponentLists = () => {
     {
       name: "SearchObjectsFromDB",
       description:
-        "SearchObjectsFromDB component for searching objects from database",
+        "Search records and pick one or more: selected items as chips with a count, a tick list that fits narrow panels, onChange with plain arrays",
       category: "Form",
       repo_path: "src/components/forms/SearchObjectsFromDB.tsx",
       example_path: "docs/static-docs/components/SearchObjectsFromDB.md",
     },
     {
       name: "ToggleButton",
-      description: "ToggleButton component for changing state.",
+      description: "ToggleButton component for changing state. Use labelSide to place the label left or right.",
       category: "Form",
       repo_path: "src/components/forms/ToggleButton.tsx",
       example_path: "docs/static-docs/components/ToggleButton.md",
     },
     {
       name: "DateInputPicker",
-      description: "DateInputPicker component for picking date and time.",
+      description: "DateInputPicker for picking a date (and time). variant=\"compact\" gives native date/time fields with quick picks for narrow panels.",
       category: "Form",
       repo_path: "src/components/forms/DateInputPicker.tsx",
       example_path: "docs/static-docs/components/DateInputPicker.md",
@@ -627,11 +627,20 @@ const ComponentLists = () => {
     {
       name: "IHubTextEditor",
       description:
-        "Notion-style rich text editor: slash commands, flexible tables (row/column handles, add, move, duplicate, colour), image/video/audio/PDF/file uploads, embeds, section banners, callouts, toggles, CTA buttons, and rich HTML that keeps its inline styles",
+        "Notion-style rich text editor: optional sticky toolbar, slash commands, flexible tables (row/column handles, add, move, duplicate, colour), image/video/audio/PDF/file uploads, embeds, section banners, callouts, toggles, CTA buttons with a guided insert, merge tags, and rich HTML that keeps its inline styles",
       category: "UI",
       repo_path: "src/components/ui/editor/ihub-editor/IHubTextEditor.tsx",
       example_path: "docs/static-docs/components/IHubTextEditor.md",
       visual_demo_url: "/components/ui/ihub-text-editor",
+    },
+    {
+      name: "MergeTagChips",
+      description:
+        "Merge-tag chips such as {{first_name}} for fields outside the editor (subject lines, SMS): click inserts through onInsert or copies the tag",
+      category: "UI",
+      repo_path: "src/components/ui/editor/ihub-editor/components/MergeTagChips.tsx",
+      example_path: "docs/static-docs/components/MergeTagChips.md",
+      visual_demo_url: "/components/ui/merge-tag-chips",
     },
     {
       name: "ContentViewer",
