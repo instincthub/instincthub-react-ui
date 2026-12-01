@@ -109,7 +109,7 @@ describe("button link validation", () => {
     ["mailto:hello@example.com", "mailto:hello@example.com"],
     ["tel:+2348012345678", "tel:+2348012345678"],
   ])("accepts %s", (input: string, href: string) => {
-    expect(validateButtonUrl(input)).toEqual({ ok: true, href });
+    expect(validateButtonUrl(input)).toEqual({ ok: true, href, error: "" });
   });
 
   it.each(["", "https://", "javascript:alert(1)", "not a link", "example", "ftp://files.example.com", "mailto:nobody", "//evil.com"])(

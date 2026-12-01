@@ -21,7 +21,19 @@ export const BUTTON_PRESETS: ButtonPreset[] = [
   { id: "soft", name: "Soft", bg: "#E6F4F5", text: "#00646D" },
 ];
 
-export type UrlCheck = { ok: true; href: string } | { ok: false; error: string };
+/**
+ * Result of checking a link. One shape (not a union) so it narrows the same
+ * under strict and non-strict compiler settings: `href` is "" when invalid,
+ * `error` is "" when valid.
+ */
+export interface UrlCheck {
+  ok: boolean;
+  href: string;
+  error: string;
+}
+
+const pass = (href: string): UrlCheck => ({ ok: true, href, error: "" });
+const fail = (error: string): UrlCheck => ({ ok: false, href: "", error });
 
 const BARE_DOMAIN = /^[a-z0-9-]+(\.[a-z0-9-]+)+(:\d+)?([/?#].*)?$/i;
 
@@ -33,33 +45,33 @@ const BARE_DOMAIN = /^[a-z0-9-]+(\.[a-z0-9-]+)+(:\d+)?([/?#].*)?$/i;
 export function validateButtonUrl(raw: string): UrlCheck {
   const value = (raw || "").trim();
   if (!value || value === DEFAULT_BUTTON_HREF || value === "http://") {
-    return { ok: false, error: "Add the page this button opens." };
+    return fail("Add the page this button opens.");
   }
-  if (/\s/.test(value)) return { ok: false, error: "Links can't contain spaces." };
+  if (/\s/.test(value)) return fail("Links can't contain spaces.");
   if (/^mailto:/i.test(value)) {
     return /^mailto:[^@\s]+@[^@\s]+\.[^@\s]+/i.test(value)
-      ? { ok: true, href: value }
-      : { ok: false, error: "Enter an email address after mailto:" };
+      ? pass(value)
+      : fail("Enter an email address after mailto:");
   }
   if (/^tel:/i.test(value)) {
-    return /^tel:\+?[\d\s().-]{5,}$/i.test(value) ? { ok: true, href: value } : { ok: false, error: "Enter a phone number after tel:" };
+    return /^tel:\+?[\d\s().-]{5,}$/i.test(value) ? pass(value) : fail("Enter a phone number after tel:");
   }
-  if (value.startsWith("/") && !value.startsWith("//")) return { ok: true, href: value };
+  if (value.startsWith("/") && !value.startsWith("//")) return pass(value);
 
   const candidate = /^[a-z][a-z0-9+.-]*:/i.test(value) ? value : BARE_DOMAIN.test(value) ? `https://${value}` : null;
-  if (!candidate) return { ok: false, error: "Enter a full link, like https://example.com" };
+  if (!candidate) return fail("Enter a full link, like https://example.com");
   try {
     const url = new URL(candidate);
     if (url.protocol !== "https:" && url.protocol !== "http:") {
-      return { ok: false, error: "Use a link that starts with https://" };
+      return fail("Use a link that starts with https://");
     }
     if (!url.hostname.includes(".") && url.hostname !== "localhost") {
-      return { ok: false, error: "That link is missing its domain (.com, .ng ...)." };
+      return fail("That link is missing its domain (.com, .ng ...).");
     }
   } catch {
-    return { ok: false, error: "Enter a full link, like https://example.com" };
+    return fail("Enter a full link, like https://example.com");
   }
-  return safeButtonHref(candidate) === "#" ? { ok: false, error: "That link isn't allowed." } : { ok: true, href: candidate };
+  return safeButtonHref(candidate) === "#" ? fail("That link isn't allowed.") : pass(candidate);
 }
 
 /** True when the button would send readers nowhere useful. */
