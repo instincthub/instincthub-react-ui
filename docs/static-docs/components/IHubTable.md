@@ -1201,6 +1201,26 @@ Passing `exportOptions` renders the CSV / Excel / PDF buttons. Exports cover the
 />
 ```
 
+### `onBeforeExport`: ask before the file is built
+
+Called once the rows are collected and before the file is written, with
+`{ format, rows, fileName }`. Return (or resolve) `false` to cancel; a thrown
+error cancels too. Use it to check a permission or record the export in an
+audit log.
+
+```tsx
+exportOptions={{
+  csv: true,
+  fileName: "deals",
+  onBeforeExport: async ({ format, rows }) => {
+    const res = await fetch(`${API_HOST_URL}companies/${handle}/exports/`,
+      reqOptions("POST", JSON.stringify({ list: "deals", rows, format }), token, "json"));
+    if (!res.ok) openToast("Exports are turned off for your role.", 400);
+    return res.ok;
+  },
+}}
+```
+
 ### `fields` — how much of each record is written
 
 | Value | Contents |

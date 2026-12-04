@@ -1,4 +1,8 @@
-import { TableColumnType, TableExportOptionsType } from "../../../../types";
+import {
+  TableColumnType,
+  TableExportInfoType,
+  TableExportOptionsType,
+} from "../../../../types";
 import {
   buildAllFieldsMatrix,
   getExportableColumns,
@@ -196,3 +200,21 @@ export const resolveExportOptions = (
   maxRows: 5000,
   ...(exportOptions || {}),
 });
+
+/**
+ * Asks `exportOptions.onBeforeExport` whether the export may go ahead.
+ * @param exportOptions the table's export options
+ * @param info format, row count and file name
+ * @returns true to build the file, false to stop
+ */
+export const confirmExport = async (
+  exportOptions: TableExportOptionsType | undefined,
+  info: TableExportInfoType
+): Promise<boolean> => {
+  if (!exportOptions?.onBeforeExport) return true;
+  try {
+    return (await exportOptions.onBeforeExport(info)) !== false;
+  } catch {
+    return false;
+  }
+};
