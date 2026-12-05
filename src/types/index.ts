@@ -375,6 +375,22 @@ export interface TableExportOptionsType {
   batchSize?: number;
   /** Hard cap on exported rows. Default 5000. */
   maxRows?: number;
+  /**
+   * Called once the rows are collected and before the file is built, e.g. to
+   * check a permission or record the export in an audit log. Return (or
+   * resolve) `false` to cancel; a thrown error cancels too.
+   */
+  onBeforeExport?: (
+    info: TableExportInfoType
+  ) => boolean | void | Promise<boolean | void>;
+}
+
+/** What `onBeforeExport` is told about the file about to be built. */
+export interface TableExportInfoType {
+  format: "csv" | "excel" | "pdf";
+  /** Rows that will be written. */
+  rows: number;
+  fileName: string;
 }
 
 // IHubTableServer Props

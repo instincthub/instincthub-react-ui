@@ -20,6 +20,7 @@ import UnfoldLessOutlinedIcon from "@mui/icons-material/UnfoldLessOutlined";
 import { TableColumnType, TableExportOptionsType } from "@/types";
 import { openToast } from "../../lib/modals/modals";
 import {
+  confirmExport,
   exportTableData,
   resolveExportOptions,
   TableExportFormatType,
@@ -486,6 +487,13 @@ export const IHubTable = <T extends object>({
       }
 
       try {
+        const allowed = await confirmExport(exportOptions, {
+          format: type,
+          rows: Math.min(sortedData.length, options.maxRows),
+          fileName: options.fileName,
+        });
+        if (!allowed) return;
+
         await exportTableData<T>({
           data: sortedData.slice(0, options.maxRows),
           columns,

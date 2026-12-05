@@ -24,6 +24,7 @@ import { ServerPaginationInfoType, FetchParamsType } from "@/types";
 import { API_HOST_URL, getNestedValue, reqOptions } from "../../lib";
 import { openToast } from "../../lib/modals/modals";
 import {
+  confirmExport,
   exportTableData,
   resolveExportOptions,
   TableExportFormatType,
@@ -664,6 +665,13 @@ export const IHubTableServer = forwardRef<
           openToast("There is no data to export.", 400);
           return;
         }
+
+        const allowed = await confirmExport(exportOptions, {
+          format: type,
+          rows: exportData.length,
+          fileName: options.fileName,
+        });
+        if (!allowed) return;
 
         await exportTableData<T>({
           data: exportData,
