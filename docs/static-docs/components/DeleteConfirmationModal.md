@@ -19,6 +19,7 @@ A secure delete confirmation modal that requires users to type the exact item na
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `itemTitle` | `string` | - | Optional custom title for the item being deleted |
+| `description` | `ReactNode` | Neutral text | Replaces the default "This will delete X. Records linked to it may also be affected." |
 
 ## Redux State Management
 
@@ -29,6 +30,13 @@ The component uses Redux with the following actions:
 dispatch(confirmDelete.actions.set({ 
   url: "https://api.example.com/items/123", 
   title: "My Important Item" 
+}));
+
+// To say what this one delete affects (plain text, wins over the prop)
+dispatch(confirmDelete.actions.set({
+  url: "https://api.example.com/items/123",
+  title: "My Important Item",
+  description: "Its notes and files are deleted too."
 }));
 
 // To close the modal

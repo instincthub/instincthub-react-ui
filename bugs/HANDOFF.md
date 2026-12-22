@@ -1,3 +1,35 @@
+## 2026-12-22 - DeleteConfirmationModal: wrong text, "Copy Link", Delete looked grey when enabled: FIXED (0.7.4)
+
+### Report
+Leadboard web, deleting a deal or a campaign: the dialog said it deletes the
+"<title> repository, including ... feedbacks, schedules, and team
+associations"; the button that copies the name said "Copy Link"; Delete and
+Cancel had almost no padding and Delete stayed grey after the right name.
+
+### Finding
+- Text was hard-coded for one kind of record; `CopyToClipboard` was used with
+  its default label.
+- `.ihub-danger-btn` has no rule in the library, and `.ihub-outlined-btn` only
+  has a `.ihub-dark-mode` one (only the unprefixed `.danger-btn` and
+  `.outlined-btn` are styled). The buttons lived on the bare `button {}` rule,
+  so an enabled Delete was never red, and Tailwind's reset, loaded later by the
+  app, also removed the padding.
+
+### Fix
+- Neutral default text, plus an optional `description` prop and an optional
+  `description` in the `confirmDelete` payload (wins, for apps with one global
+  modal). The typed-name check and the `deleteStatus: 204` flow are unchanged.
+- `modal.css`: `.ihub-delete-actions .ihub-danger-btn` / `.ihub-outlined-btn`
+  set padding and colours, two classes so an app's reset can't undo them.
+  Tests: `status/__tests__/deleteConfirmationModal.test.tsx`.
+
+### Follow-ups
+- Apps get this only after a release and a version upgrade.
+- `openConfirmDelete` still has the same "repository, feedbacks, schedules"
+  text.
+- `.ihub-danger-btn` / `.ihub-outlined-btn` are still unstyled outside this
+  dialog. Not changed here: it would restyle buttons in every app.
+
 ## 2026-12-01 - Editor (0.7.0): table cells doubled the "/" hint, link field drew two boxes, preset picks looked dead: FIXED (unreleased)
 
 ### Report
