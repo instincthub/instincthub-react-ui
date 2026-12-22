@@ -1,4 +1,4 @@
-## 2026-12-22 - DeleteConfirmationModal: wrong text, "Copy Link", Delete looked grey when enabled: FIXED (unreleased)
+## 2026-12-22 - DeleteConfirmationModal: wrong text, "Copy Link", Delete looked grey when enabled: FIXED (0.7.4)
 
 ### Report
 Leadboard web, deleting a deal or a campaign: the dialog said it deletes the
