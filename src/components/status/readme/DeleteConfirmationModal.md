@@ -126,6 +126,7 @@ export const store = configureStore({
 | Prop | Type | Required | Description |
 |------|------|----------|-------------|
 | `itemTitle` | string | No | Additional context about what's being deleted. If not provided, falls back to the title from Redux. |
+| `description` | ReactNode | No | Replaces the default text ("This will delete X. Records linked to it may also be affected."). |
 
 ### Redux State
 
@@ -135,6 +136,7 @@ The component expects the following structure in the Redux store:
 |----------|------|-------------|
 | `url` | string | API endpoint for the DELETE request |
 | `title` | string | Name of the item being deleted (displayed to the user and required for confirmation) |
+| `description` | string | Optional. What this delete affects, shown as plain text. Wins over the `description` prop, so an app with one global modal can set it per request. |
 | `deleteStatus` | number | Status code from the delete operation (204 indicates success) |
 
 ## Internal Hooks

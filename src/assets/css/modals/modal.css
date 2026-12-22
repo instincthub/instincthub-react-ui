@@ -188,6 +188,10 @@
   font-weight: 500;
 }
 
+.ihub-delete-description {
+  margin: 15px 0;
+}
+
 .ihub-delete-confirmation {
   display: flex;
   align-items: center;
@@ -246,9 +250,52 @@
   transition: all 0.2s ease;
 }
 
+/* Two classes on purpose: apps load Tailwind's reset after this file, and it
+   zeroes the padding and background of a plain button. */
+.ihub-delete-actions .ihub-danger-btn,
+.ihub-delete-actions .ihub-outlined-btn {
+  padding: 12px 35px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  font-weight: 600;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.ihub-delete-actions .ihub-danger-btn {
+  background-color: var(--Danger);
+  color: #fff;
+}
+
+.ihub-delete-actions .ihub-danger-btn:hover:not(:disabled) {
+  background-color: #d95252;
+}
+
+.ihub-delete-actions .ihub-outlined-btn {
+  background-color: transparent;
+  border-color: var(--DarkCyan);
+  color: var(--DarkCyan);
+}
+
+.ihub-delete-actions .ihub-outlined-btn:hover {
+  background-color: var(--DarkCyan);
+  color: #fff;
+}
+
+.ihub-delete-actions button:focus-visible {
+  outline: 2px solid var(--DarkCyan);
+  outline-offset: 2px;
+}
+
 .ihub-delete-actions button:disabled {
   opacity: 0.6;
   cursor: not-allowed;
+}
+
+/* Grey until the name matches; stays red while the delete is running. */
+.ihub-delete-actions .ihub-danger-btn:disabled:not([aria-busy="true"]) {
+  background-color: var(--Gray);
+  color: var(--Gunmetal);
 }
 
 .ihub-delete-actions button[aria-busy="true"] {

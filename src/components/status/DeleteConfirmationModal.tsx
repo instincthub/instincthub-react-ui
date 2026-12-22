@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, type ReactNode } from "react";
 import CopyToClipboard from "./CopyToClipBoard";
 import { reqOptions } from "../lib/helpFunction";
 import {
@@ -64,12 +64,17 @@ const useDeleteItem = (
 
 interface DeleteConfirmationModalProps {
   token: string | null;
+  /** Shown instead of the redux title in the default description */
   itemTitle?: string;
+  /** Replaces the default description. A redux `description` wins over it. */
+  description?: ReactNode;
 }
 
 interface ConfirmDeleteState {
   url?: string | null;
   title?: string;
+  /** What this delete affects, for the one record being deleted (plain text) */
+  description?: string;
   deleteStatus?: number;
 }
 
@@ -90,6 +95,13 @@ interface ConfirmDeleteState {
  * To trigger this modal:
  * dispatch(confirmDelete.actions.set({ url: "http://endpoint", title: "Some Title" }));
  *
+ * To say what this delete affects, add a description to the same call:
+ * dispatch(confirmDelete.actions.set({
+ *   url: "http://endpoint",
+ *   title: "Some Title",
+ *   description: "Its notes and files are deleted too.",
+ * }));
+ *
  * To listen for successful deletion:
  * const { title, deleteStatus } = useSelector(selectConfirmDelete);
  * useEffect(() => {
@@ -101,11 +113,14 @@ interface ConfirmDeleteState {
  */
 const DeleteConfirmationModal: React.FC<DeleteConfirmationModalProps> = ({
   token,
-  ...props
+  itemTitle,
+  description: defaultDescription,
 }) => {
   const [confirmation, setConfirmation] = useState<string>("");
   const dispatch = useDispatch();
-  const { url, title } = useSelector(selectConfirmDelete) as ConfirmDeleteState;
+  const { url, title, description: requestDescription } = useSelector(
+    selectConfirmDelete
+  ) as ConfirmDeleteState;
 
   const handleSuccess = useCallback(() => {
     dispatch(confirmDelete.actions.set({ deleteStatus: 204, title }));
@@ -131,6 +146,8 @@ const DeleteConfirmationModal: React.FC<DeleteConfirmationModalProps> = ({
 
   if (!url) return null;
 
+  const description = requestDescription || defaultDescription;
+
   return (
     <div
       className="ihub-modal"
@@ -147,11 +164,14 @@ const DeleteConfirmationModal: React.FC<DeleteConfirmationModalProps> = ({
             Warning: This action cannot be undone!
           </p>
 
-          <p>
-            This will permanently delete the{" "}
-            <strong>{props.itemTitle || title}</strong> repository, including
-            all associated data, feedbacks, schedules, and team associations.
-          </p>
+          <div className="ihub-delete-description">
+            {description || (
+              <>
+                This will delete <strong>{itemTitle || title}</strong>. Records
+                linked to it may also be affected.
+              </>
+            )}
+          </div>
 
           <form
             onSubmit={(e) => {
@@ -163,7 +183,7 @@ const DeleteConfirmationModal: React.FC<DeleteConfirmationModalProps> = ({
               <p>
                 Please type <strong>{title}</strong> to confirm deletion.
               </p>
-              <CopyToClipboard text={title || ""} />
+              <CopyToClipboard text={title || ""} labels="Copy name" />
             </div>
 
             <div className="ihub-form-input">
