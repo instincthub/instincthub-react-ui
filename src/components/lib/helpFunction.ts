@@ -4,6 +4,7 @@ import { forbidden, notFound } from "next/navigation";
 import { openToast } from "./modals/modals";
 import React from "react";
 import { CouponType } from "@/types";
+import { describeRequest } from "./requestLog";
 
 // Constants with Type Safety
 export const IN_DEV_MODE: boolean = process.env.NODE_ENV === "development";
@@ -927,7 +928,7 @@ export const reqOptions = (
   if (data) request["body"] = data;
   else request["body"] = null;
 
-  if (IN_DEV_MODE) console.log(request);
+  // Not logged: the headers hold the access token and the secret keys.
   return request;
 };
 
@@ -1037,8 +1038,8 @@ export const fetchAPI = async <T>(
 
     if (IN_DEV_MODE) {
       console.log(
-        "Request Options:",
-        reqOptions,
+        "Request:",
+        describeRequest(reqOptions),
         "Response Data:",
         result,
         "Status Code:",
@@ -1057,7 +1058,7 @@ export const fetchAPI = async <T>(
       (session as { setState: any }).setState({ error });
     }
     if (IN_DEV_MODE)
-      console.log("Request Options:", reqOptions, "Error:", error);
+      console.log("Request:", describeRequest(reqOptions), "Error:", error);
     return error as Error;
   } finally {
     if (setIsLoading) setIsLoading(false);
