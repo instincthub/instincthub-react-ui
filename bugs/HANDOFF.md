@@ -1,3 +1,30 @@
+## 2026-12-24 - development log printed the access token and secret headers: FIXED (not released)
+
+### Report
+Creators dev server log (and every app's browser console in development)
+showed `{ method, headers: { 'instincthub-sk-header': ..., Authorization:
+'Bearer ...' }, redirect, body }` on each request.
+
+### Finding
+`reqOptions` ended with `if (IN_DEV_MODE) console.log(request)`, and
+`fetchAPI` logged `reqOptions` again after each answer and each error. Both
+run on the server and in the browser. Production builds never printed it.
+
+### Fix
+- `reqOptions` no longer logs.
+- `fetchAPI` logs `describeRequest(reqOptions)`: the method, the header
+  names and whether there is a body. New `lib/requestLog.ts`, exported from
+  `@instincthub/react-ui/lib`.
+- Tests: `lib/__tests__/requestLog.test.ts`.
+
+### Follow-ups
+- Apps get this only after a release and a version upgrade. On
+  `fix/20261224-reqoptions-no-token-log`; version not bumped.
+- `fetchAPI` still logs the response data in development. A login answer
+  holds an access token, so that line can print one too.
+- `creators_nextjs/src/assets/js/helpFunction.js` (lines 816, 834, 835) has
+  its own copy of the old log.
+
 ## 2026-12-22 - DeleteConfirmationModal: wrong text, "Copy Link", Delete looked grey when enabled: FIXED (0.7.4)
 
 ### Report

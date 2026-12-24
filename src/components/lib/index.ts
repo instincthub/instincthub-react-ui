@@ -21,6 +21,7 @@ export {default as loadScript} from "./loadScript";
 export * from "./format";
 export * from "./phoneUtils";
 export * from "./helpFunction";
+export * from "./requestLog";
 export * from "./oauth_json";
 export * from "./paystack";
 export * from "./permissions";
